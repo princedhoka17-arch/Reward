@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services — Pink Nail Reward</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── Hero ─────────────────────────────────────────── */
+    .services-hero {
+      padding: 4.5rem 0 2.5rem;
+      background: linear-gradient(to bottom, var(--surface-1), var(--bg));
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .services-hero h1 { margin-bottom: .6rem; }
+    .services-hero p  { max-width: 520px; margin: 0 auto; }
+
+    /* ── Category filter nav ───────────────────────── */
+    .services-cat-nav {
+      display: flex; justify-content: center;
+      flex-wrap: wrap; gap: .5rem;
+      margin: 2rem 0 .5rem;
+    }
+
+    /* ── Service cards grid ────────────────────────── */
+    .services-full-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.35rem;
+      padding: 2rem 0 4rem;
+    }
+
+    .svc-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      transition: all .25s ease;
+      display: flex; flex-direction: column;
+    }
+    .svc-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .svc-card-banner {
+      height: 90px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.2rem; position: relative;
+    }
+    .svc-card-banner.cat-manicure  { background: linear-gradient(135deg,rgba(255,61,127,.1),rgba(255,102,153,.06)); }
+    .svc-card-banner.cat-pedicure  { background: linear-gradient(135deg,rgba(59,130,246,.08),rgba(37,99,235,.05)); }
+    .svc-card-banner.cat-nail-art  { background: linear-gradient(135deg,rgba(168,85,247,.1),rgba(139,92,246,.06)); }
+    .svc-card-banner.cat-extension { background: linear-gradient(135deg,rgba(212,175,55,.1),rgba(201,149,106,.06)); }
+    .svc-card-banner.cat-spa       { background: linear-gradient(135deg,rgba(16,185,129,.08),rgba(5,150,105,.05)); }
+
+    .svc-cat-tag {
+      position: absolute; top: .65rem; right: .65rem;
+      font-size: .65rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .06em;
+      padding: .18rem .5rem; border-radius: var(--radius-full);
+      background: var(--surface-3); color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .svc-card-body  { padding: 1.35rem; flex: 1; display: flex; flex-direction: column; }
+    .svc-card-name  { font-size: 1rem; font-weight: 700; margin-bottom: .35rem; }
+    .svc-card-desc  { font-size: .8rem; color: var(--text-muted); margin-bottom: 1rem; flex: 1; line-height: 1.5; }
+
+    .svc-card-meta {
+      display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: .4rem;
+      padding-top: .85rem; border-top: 1px solid var(--border);
+    }
+    .svc-price       { font-size: 1rem; font-weight: 700; color: var(--accent); }
+    .svc-duration    { font-size: .75rem; color: var(--text-muted); }
+    .svc-pts-badge {
+      font-size: .7rem; font-weight: 600; color: var(--gold-accent);
+      background: rgba(212,175,55,.1); border: 1px solid rgba(212,175,55,.2);
+      padding: .18rem .55rem; border-radius: var(--radius-full);
+    }
+
+    .svc-card-footer { padding: 0 1.35rem 1.35rem; }
+
+    /* ── Points calculator banner ──────────────────── */
+    .points-calc-banner {
+      background: linear-gradient(135deg,rgba(255,61,127,.08),rgba(201,149,106,.06));
+      border: 1px solid rgba(255,102,153,.15);
+      border-radius: var(--radius-xl); padding: 2.25rem;
+      text-align: center; margin-bottom: 3rem;
+    }
+    .points-calc-banner h3 { margin-bottom: .5rem; }
+    .points-calc-banner p  { margin-bottom: 1.35rem; }
+    .points-calc-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: 1.25rem; flex-wrap: wrap;
+    }
+    .points-calc-item {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: .9rem 1.5rem; text-align: center;
+    }
+    .calc-value { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+    .calc-label { font-size: .72rem; color: var(--text-muted); }
+    .calc-arrow { font-size: 1.3rem; color: var(--text-muted); }
+
+    /* ── MOBILE RESPONSIVE ─────────────────────────── */
+    @media (max-width: 900px) {
+      .services-full-grid { grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); }
+    }
+
+    @media (max-width: 768px) {
+      .services-hero    { padding: 3rem 0 2rem; }
+      .services-cat-nav { margin: 1.5rem 0 .5rem; }
+
+      /* horizontal scroll for category filter on mobile */
+      .services-cat-nav {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        padding: 0 .5rem .4rem;
+        -webkit-overflow-scrolling: touch;
+      }
+      .services-cat-nav::-webkit-scrollbar { height: 3px; }
+      .services-cat-nav::-webkit-scrollbar-thumb { background: var(--surface-4); border-radius: 2px; }
+      .services-cat-nav .filter-btn { flex-shrink: 0; white-space: nowrap; }
+
+      .services-full-grid { grid-template-columns: 1fr 1fr; gap: 1rem; padding: 1.5rem 0 3rem; }
+
+      .points-calc-row    { gap: .75rem; }
+      .points-calc-item   { padding: .7rem 1rem; }
+      .calc-value         { font-size: 1.3rem; }
+      .calc-arrow         { font-size: 1rem; }
+    }
+
+    @media (max-width: 560px) {
+      .services-full-grid { grid-template-columns: 1fr; }
+      .svc-card-banner    { height: 80px; font-size: 2.75rem; }
+
+      .points-calc-row  { flex-direction: column; gap: .5rem; }
+      .calc-arrow       { transform: rotate(90deg); display: block; }
+      .points-calc-item { width: 100%; max-width: 220px; }
+    }
+
+    @media (max-width: 480px) {
+      .services-hero { padding: 2.5rem 0 1.5rem; }
+      .svc-card-body  { padding: 1.1rem; }
+      .svc-card-footer { padding: 0 1.1rem 1.1rem; }
+      .svc-card-name  { font-size: .92rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <span class="logo-icon">💅</span><span>Pink Nail</span>
+    </a>
+    <div class="nav-links" id="nav-links">
+      <a href="index.html">Home</a>
+      <a href="services.html" class="active">Services</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="contact.html">Contact</a>
+      <a href="booking.html" class="btn btn-outline btn-sm">Book Now</a>
+      <a href="auth/login.html" class="btn btn-primary btn-sm" id="nav-auth-btn">Sign In</a>
+    </div>
+    <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+  </nav>
+
+  <!-- Hero -->
+  <div class="services-hero">
+    <div class="container">
+      <span style="display:inline-block;background:rgba(255,102,153,.1);border:1px solid rgba(255,102,153,.25);border-radius:999px;padding:.28rem .9rem;font-size:.75rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.85rem">Our Services</span>
+      <h1>Premium Nail <em>Care</em></h1>
+      <p>Every service earns you loyalty points. The more you treat yourself, the more rewards you unlock.</p>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- Category Filter -->
+    <div class="services-cat-nav" id="cat-nav">
+      <button class="filter-btn active" data-category-filter="all">All Services</button>
+      <button class="filter-btn" data-category-filter="manicure">💅 Manicure</button>
+      <button class="filter-btn" data-category-filter="pedicure">🦶 Pedicure</button>
+      <button class="filter-btn" data-category-filter="nail-art">🎨 Nail Art</button>
+      <button class="filter-btn" data-category-filter="extension">✨ Extensions</button>
+      <button class="filter-btn" data-category-filter="spa">🌿 Spa</button>
+    </div>
+
+    <!-- Services Grid -->
+    <div class="services-full-grid" id="services-grid">
+      <div class="loading-state" style="grid-column:1/-1">
+        <span class="spinner"></span> Loading services…
+      </div>
+    </div>
+
+    <!-- Points Calculator -->
+    <div class="points-calc-banner">
+      <h3>💎 How Points Are Calculated</h3>
+      <p>Earn loyalty points automatically every time your booking is marked complete.</p>
+      <div class="points-calc-row">
+        <div class="points-calc-item">
+          <div class="calc-value">₹100</div>
+          <div class="calc-label">You spend</div>
+        </div>
+        <div class="calc-arrow">→</div>
+        <div class="points-calc-item">
+          <div class="calc-value">10</div>
+          <div class="calc-label">Points earned</div>
+        </div>
+        <div class="calc-arrow">→</div>
+        <div class="points-calc-item">
+          <div class="calc-value">1,000</div>
+          <div class="calc-label">Pts = Gold tier</div>
+        </div>
+        <div class="calc-arrow">→</div>
+        <div class="points-calc-item">
+          <div class="calc-value">Rewards</div>
+          <div class="calc-label">Discounts &amp; freebies</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>© 2024 Pink Nail Reward System · <a href="contact.html">Contact Us</a></p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    var catIcons = { manicure:'💅', pedicure:'🦶', 'nail-art':'🎨', extension:'✨', spa:'🌿' };
+    var allServices = [];
+
+    function calcPts(price) { return Math.floor(parseFloat(price) / 100) * 10; }
+
+    function renderServices(list) {
+      var grid = document.getElementById('services-grid');
+      if (!list.length) {
+        grid.innerHTML = '<p class="empty-state" style="grid-column:1/-1">No services in this category.</p>';
+        return;
+      }
+      grid.innerHTML = list.map(function(s) {
+        return (
+          '<div class="svc-card">' +
+            '<div class="svc-card-banner cat-' + s.category + '">' +
+              '<span>' + (catIcons[s.category] || '💆') + '</span>' +
+              '<span class="svc-cat-tag">' + s.category + '</span>' +
+            '</div>' +
+            '<div class="svc-card-body">' +
+              '<div class="svc-card-name">' + s.name + '</div>' +
+              '<div class="svc-card-desc">' + (s.description || 'Premium nail care service') + '</div>' +
+              '<div class="svc-card-meta">' +
+                '<span class="svc-price">₹' + parseFloat(s.price).toLocaleString('en-IN') + '</span>' +
+                '<span class="svc-duration">⏱ ' + s.duration_mins + ' min</span>' +
+                '<span class="svc-pts-badge">+' + calcPts(s.price) + ' pts</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="svc-card-footer">' +
+              '<a href="booking.html" class="btn btn-primary btn-full btn-sm">Book This Service</a>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      var PN = window.PinkNail;
+      if (!PN) { return; }
+
+      try {
+        allServices = await PN.fetchServices();
+        renderServices(allServices);
+
+        document.querySelectorAll('[data-category-filter]').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            document.querySelectorAll('[data-category-filter]').forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            var cat = btn.getAttribute('data-category-filter');
+            renderServices(cat === 'all' ? allServices : allServices.filter(function(s){ return s.category === cat; }));
+          });
+        });
+
+        // Update nav if logged in
+        var user = await PN.getCurrentUser();
+        var navBtn = document.getElementById('nav-auth-btn');
+        if (navBtn && user) { navBtn.textContent = 'Dashboard'; navBtn.href = 'dashboard/customer-dashboard.html'; }
+
+      } catch(err) {
+        console.error('[Services]', err);
+        document.getElementById('services-grid').innerHTML =
+          '<p class="error-state" style="grid-column:1/-1">Failed to load services. Please refresh.</p>';
+      }
+    });
+  </script>
+</body>
+</html>

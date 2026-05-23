@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Management — Admin | Pink Nail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <style>
+    .cust-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .cust-stat {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.1rem 1.5rem;
+      display: flex; align-items: center; gap: .9rem;
+    }
+    .cust-stat-icon { font-size: 1.5rem; flex-shrink: 0; }
+    .cust-stat-value { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; color: var(--text-primary); line-height: 1; margin-bottom: .2rem; }
+    .cust-stat-label { font-size: .72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+
+    /* Drawer - customer profile detail */
+    .customer-drawer {
+      position: fixed; top: 0; right: -420px; bottom: 0;
+      width: 420px; z-index: 500;
+      background: var(--surface-1); border-left: 1px solid var(--border);
+      box-shadow: -8px 0 40px rgba(0,0,0,.4);
+      display: flex; flex-direction: column;
+      transition: right .3s cubic-bezier(.4,0,.2,1);
+      overflow-y: auto;
+    }
+    .customer-drawer.open { right: 0; }
+    .drawer-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.5);
+      z-index: 499; display: none;
+    }
+    .drawer-overlay.open { display: block; }
+    .drawer-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.5rem; border-bottom: 1px solid var(--border);
+      background: var(--surface-2); flex-shrink: 0;
+    }
+    .drawer-close {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: 1.1rem;
+      transition: all var(--transition); cursor: pointer;
+    }
+    .drawer-close:hover { background: var(--surface-3); color: var(--text-primary); }
+    .drawer-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; gap: 1.25rem; }
+    .drawer-avatar {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink-500), var(--rose-gold));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; color: #fff;
+    }
+    .drawer-customer-name { font-size: 1.1rem; font-weight: 700; }
+    .drawer-section { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+    .drawer-section-title {
+      font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .07em;
+      color: var(--text-muted); padding: .75rem 1rem;
+      border-bottom: 1px solid var(--border); background: var(--surface-1);
+    }
+    .drawer-row {
+      display: flex; justify-content: space-between; padding: .65rem 1rem;
+      border-bottom: 1px solid rgba(255,102,153,.06); font-size: .85rem;
+    }
+    .drawer-row:last-child { border-bottom: none; }
+    .drawer-row-label { color: var(--text-muted); }
+    .drawer-row-value { font-weight: 500; }
+
+    /* Points adjust modal */
+    .adjust-modal-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); padding: 2rem;
+      max-width: 440px; width: 100%;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn .2s ease both;
+    }
+    @keyframes modalIn {
+      from { opacity:0; transform:scale(.95) translateY(10px) }
+      to   { opacity:1; transform:none }
+    }
+    .adjust-customer-card {
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem;
+      display: flex; align-items: center; gap: .85rem;
+    }
+    .adjust-cust-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink-500), var(--rose-gold));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: #fff; font-size: .9rem; flex-shrink: 0;
+    }
+    .adjust-sign-toggle {
+      display: flex; gap: .5rem; margin-bottom: 1rem;
+    }
+    .sign-opt {
+      flex: 1; padding: .55rem; text-align: center;
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      cursor: pointer; font-size: .85rem; font-weight: 500; color: var(--text-muted);
+      transition: all var(--transition); background: var(--surface-3);
+    }
+    .sign-opt.selected-add  { border-color: var(--success); color: var(--success); background: rgba(16,185,129,.1); }
+    .sign-opt.selected-sub  { border-color: var(--error);   color: var(--error);   background: rgba(239,68,68,.1); }
+
+    .adjust-input {
+      width: 100%; background: var(--surface-3);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      color: var(--text-primary); font-family: var(--font-body); font-size: .9rem;
+      padding: .7rem 1rem; outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .adjust-input:focus { border-color: #818CF8; box-shadow: 0 0 0 3px rgba(129,140,248,.15); }
+    .adjust-preview {
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: .75rem 1rem;
+      font-size: .83rem; color: var(--text-muted); margin-top: .5rem;
+      display: none;
+    }
+    .adjust-modal-footer {
+      display: flex; gap: .75rem; margin-top: 1.25rem;
+    }
+
+    @media (max-width: 1000px) { .cust-stats { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 500px)  { .customer-drawer { width: 100%; right: -100%; } }
+  </style>
+</head>
+<body data-admin-page="customers">
+
+  <!-- SIDEBAR -->
+  <aside class="dash-sidebar" id="dash-sidebar">
+    <div class="dash-sidebar-brand">
+      <a href="../index.html" class="nav-brand"><span class="logo-icon">💅</span><span>Pink Nail</span></a>
+    </div>
+    <div class="dash-sidebar-user">
+      <div class="sidebar-avatar" style="background:linear-gradient(135deg,#6366F1,#8B5CF6)"><span id="nav-avatar-initials">A</span></div>
+      <div class="sidebar-user-info">
+        <span id="admin-name" class="sidebar-user-name">Admin</span>
+        <span class="admin-role-badge">🛡️ Admin</span>
+      </div>
+    </div>
+    <nav class="dash-nav">
+      <a href="booking-management.html"  class="dash-nav-link"><span class="dash-nav-icon">📅</span> Bookings</a>
+      <a href="customer-management.html" class="dash-nav-link active"><span class="dash-nav-icon">👥</span> Customers</a>
+      <a href="reward-management.html"   class="dash-nav-link"><span class="dash-nav-icon">🎁</span> Rewards</a>
+    </nav>
+    <div class="dash-sidebar-footer">
+      <button data-action="logout" class="dash-logout-btn">
+        <span>Sign Out</span>
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <button class="sidebar-toggle" id="sidebar-toggle"><span></span><span></span><span></span></button>
+      <div style="font-size:.85rem;color:var(--text-muted)">Admin Panel</div>
+      <div class="topbar-right"></div>
+    </div>
+
+    <div class="dash-content">
+
+      <div class="admin-page-header">
+        <div>
+          <div class="admin-page-title">Customer Management</div>
+          <div class="admin-page-subtitle">View accounts, adjust points, manage tiers</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="loadCustomers()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="cust-stats">
+        <div class="cust-stat">
+          <div class="cust-stat-icon">👥</div>
+          <div><div class="cust-stat-value" id="cstat-total">—</div><div class="cust-stat-label">Total Customers</div></div>
+        </div>
+        <div class="cust-stat">
+          <div class="cust-stat-icon">🥇</div>
+          <div><div class="cust-stat-value" id="cstat-gold">—</div><div class="cust-stat-label">Gold Members</div></div>
+        </div>
+        <div class="cust-stat">
+          <div class="cust-stat-icon">💎</div>
+          <div><div class="cust-stat-value" id="cstat-platinum">—</div><div class="cust-stat-label">Platinum Members</div></div>
+        </div>
+        <div class="cust-stat">
+          <div class="cust-stat-icon">✅</div>
+          <div><div class="cust-stat-value" id="cstat-active">—</div><div class="cust-stat-label">Active Accounts</div></div>
+        </div>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="admin-filter-bar">
+        <div class="admin-search-wrapper">
+          <span class="admin-search-icon">
+            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </span>
+          <input type="text" class="admin-search-input" id="customer-search" placeholder="Search name, email, phone...">
+        </div>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <button class="filter-btn active" data-tier-filter="all">All Tiers</button>
+          <button class="filter-btn" data-tier-filter="silver">🥈 Silver</button>
+          <button class="filter-btn" data-tier-filter="gold">🥇 Gold</button>
+          <button class="filter-btn" data-tier-filter="platinum">💎 Platinum</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="admin-table-card">
+        <div class="admin-table-card-header">
+          <span class="admin-table-card-title">
+            👥 Customers
+            <span class="admin-table-card-count" id="cust-table-count">Loading...</span>
+          </span>
+        </div>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Tier</th>
+                <th>Points</th>
+                <th>Bookings</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="customers-table-body">
+              <tr><td colspan="8" class="loading-state"><span class="spinner"></span> Loading customers...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Customer Detail Drawer -->
+  <div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+  <aside class="customer-drawer" id="customer-drawer">
+    <div class="drawer-header">
+      <h3 style="font-size:1rem">Customer Profile</h3>
+      <button class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body">
+      <!-- filled by JS -->
+    </div>
+  </aside>
+
+  <!-- Points Adjust Modal -->
+  <div class="modal" id="adjust-modal">
+    <div class="adjust-modal-box" id="adjust-modal-content">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/admin.js"></script>
+  <script src="../js/script.js"></script>
+  <script>
+    let allCustomers = [];
+    let activeTier   = 'all';
+    let searchQ      = '';
+    let adminProfile = null;
+    let adjustSign   = '+'; // '+' or '-'
+
+    function applyFilters() {
+      return allCustomers.filter(c => {
+        const matchTier   = activeTier === 'all' || c.tier === activeTier;
+        const q = searchQ.toLowerCase();
+        const matchSearch = !q
+          || c.full_name?.toLowerCase().includes(q)
+          || c.email?.toLowerCase().includes(q)
+          || c.phone?.includes(q);
+        return matchTier && matchSearch;
+      });
+    }
+
+    function renderStats(customers) {
+      document.getElementById('cstat-total').textContent    = customers.length;
+      document.getElementById('cstat-gold').textContent     = customers.filter(c => c.tier === 'gold').length;
+      document.getElementById('cstat-platinum').textContent = customers.filter(c => c.tier === 'platinum').length;
+      document.getElementById('cstat-active').textContent   = customers.filter(c => c.is_active).length;
+    }
+
+    function getInitials(name) {
+      return (name || '?').split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+    }
+
+    function renderCustomers(customers) {
+      const tbody   = document.getElementById('customers-table-body');
+      const countEl = document.getElementById('cust-table-count');
+      if (countEl) countEl.textContent = `${customers.length} customer${customers.length !== 1 ? 's' : ''}`;
+
+      if (!customers.length) {
+        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">No customers match your filter.</div></td></tr>`;
+        return;
+      }
+      tbody.innerHTML = customers.map(c => `
+        <tr style="cursor:pointer" onclick="openDrawer('${c.id}')">
+          <td>
+            <div style="display:flex;align-items:center;gap:.65rem">
+              <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--pink-500),var(--rose-gold));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff;flex-shrink:0">${getInitials(c.full_name)}</div>
+              <div>
+                <div class="customer-name">${c.full_name}</div>
+                <div class="customer-email">${c.email}</div>
+              </div>
+            </div>
+          </td>
+          <td style="color:var(--text-secondary)">${c.phone || '—'}</td>
+          <td>${window.ui.getTierBadge(c.tier)}</td>
+          <td class="points-cell"><strong>${c.total_points.toLocaleString()}</strong></td>
+          <td id="bookings-count-${c.id}" style="color:var(--text-muted)">—</td>
+          <td>
+            <span class="status-badge ${c.is_active ? 'status-completed' : 'status-cancelled'}">
+              ${c.is_active ? 'Active' : 'Inactive'}
+            </span>
+          </td>
+          <td style="color:var(--text-muted);font-size:.82rem">${window.ui.formatDate(c.created_at)}</td>
+          <td onclick="event.stopPropagation()">
+            <div class="action-btns">
+              <button class="btn btn-xs btn-accent" onclick="openAdjustModal('${c.id}')">Adjust Points</button>
+              <button class="btn btn-xs ${c.is_active ? 'btn-danger' : 'btn-success'}"
+                      onclick="toggleStatus('${c.id}', ${c.is_active})">
+                ${c.is_active ? 'Deactivate' : 'Activate'}
+              </button>
+            </div>
+          </td>
+        </tr>`).join('');
+    }
+
+    // ── Drawer ──────────────────────────────────────────────
+    async function openDrawer(customerId) {
+      const c = allCustomers.find(x => x.id === customerId);
+      if (!c) return;
+
+      document.getElementById('customer-drawer').classList.add('open');
+      document.getElementById('drawer-overlay').classList.add('open');
+
+      const body = document.getElementById('drawer-body');
+      body.innerHTML = `
+        <div style="display:flex;align-items:center;gap:.85rem">
+          <div class="drawer-avatar">${getInitials(c.full_name)}</div>
+          <div>
+            <div class="drawer-customer-name">${c.full_name}</div>
+            <div style="font-size:.8rem;color:var(--text-muted)">${c.email}</div>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-section-title">Account Info</div>
+          <div class="drawer-row"><span class="drawer-row-label">Phone</span><span class="drawer-row-value">${c.phone || '—'}</span></div>
+          <div class="drawer-row"><span class="drawer-row-label">Tier</span><span class="drawer-row-value">${window.ui.getTierBadge(c.tier)}</span></div>
+          <div class="drawer-row"><span class="drawer-row-label">Points</span><span class="drawer-row-value" style="color:var(--gold-accent);font-weight:700">${c.total_points.toLocaleString()} pts</span></div>
+          <div class="drawer-row"><span class="drawer-row-label">Status</span><span class="drawer-row-value"><span class="status-badge ${c.is_active ? 'status-completed' : 'status-cancelled'}">${c.is_active ? 'Active' : 'Inactive'}</span></span></div>
+          <div class="drawer-row"><span class="drawer-row-label">Joined</span><span class="drawer-row-value">${window.ui.formatDate(c.created_at)}</span></div>
+        </div>
+
+        <div class="drawer-section" id="drawer-bookings-section">
+          <div class="drawer-section-title">Recent Bookings</div>
+          <div id="drawer-bookings-body" class="loading-state" style="padding:1rem"><span class="spinner"></span></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:.5rem">
+          <button class="btn btn-accent btn-full btn-sm" onclick="openAdjustModal('${c.id}');closeDrawer()">Adjust Points</button>
+          <button class="btn ${c.is_active ? 'btn-danger' : 'btn-success'} btn-full btn-sm"
+                  onclick="toggleStatus('${c.id}',${c.is_active});closeDrawer()">
+            ${c.is_active ? 'Deactivate Account' : 'Activate Account'}
+          </button>
+        </div>`;
+
+      // Load recent bookings for drawer
+      try {
+        const { data } = await window.supabaseClient
+          .from('bookings')
+          .select('*, service:services(name)')
+          .eq('customer_id', customerId)
+          .order('created_at', { ascending: false })
+          .limit(5);
+
+        const drawerBookings = document.getElementById('drawer-bookings-body');
+        if (!data?.length) {
+          drawerBookings.innerHTML = `<p style="padding:.75rem 1rem;font-size:.82rem;color:var(--text-muted)">No bookings yet.</p>`;
+        } else {
+          drawerBookings.innerHTML = data.map(b => `
+            <div class="drawer-row">
+              <span class="drawer-row-label">${window.ui.formatDate(b.booking_date)}<br><span style="font-size:.72rem">${b.service?.name || '—'}</span></span>
+              <span>${window.ui.getStatusBadge(b.status)}</span>
+            </div>`).join('');
+        }
+      } catch { /* ignore */ }
+    }
+
+    function closeDrawer() {
+      document.getElementById('customer-drawer').classList.remove('open');
+      document.getElementById('drawer-overlay').classList.remove('open');
+    }
+
+    // ── Points Adjust Modal ──────────────────────────────────
+    function openAdjustModal(customerId) {
+      const c = allCustomers.find(x => x.id === customerId);
+      if (!c) return;
+
+      adjustSign = '+';
+      const modal   = document.getElementById('adjust-modal');
+      const content = document.getElementById('adjust-modal-content');
+
+      content.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+          <h3 style="font-size:1.05rem">Adjust Points</h3>
+          <button class="drawer-close" onclick="closeAdjustModal()">✕</button>
+        </div>
+
+        <div class="adjust-customer-card">
+          <div class="adjust-cust-avatar">${getInitials(c.full_name)}</div>
+          <div>
+            <div style="font-weight:600;font-size:.9rem">${c.full_name}</div>
+            <div style="font-size:.78rem;color:var(--text-muted)">Current balance: <strong style="color:var(--gold-accent)">${c.total_points.toLocaleString()} pts</strong></div>
+          </div>
+        </div>
+
+        <label style="font-size:.8rem;color:var(--text-muted);display:block;margin-bottom:.5rem">Adjustment Type</label>
+        <div class="adjust-sign-toggle">
+          <div class="sign-opt selected-add" id="sign-add" onclick="setSign('+')">➕ Add Points</div>
+          <div class="sign-opt" id="sign-sub" onclick="setSign('-')">➖ Deduct Points</div>
+        </div>
+
+        <div class="form-group">
+          <label style="font-size:.8rem;color:var(--text-muted)">Points Amount <span class="required">*</span></label>
+          <input type="number" id="adjust-amount" class="adjust-input" placeholder="e.g. 100" min="1" max="10000"
+                 oninput="updateAdjustPreview(${c.total_points})">
+          <div class="adjust-preview" id="adjust-preview"></div>
+        </div>
+
+        <div class="form-group" style="margin-top:.75rem">
+          <label style="font-size:.8rem;color:var(--text-muted)">Reason <span class="required">*</span></label>
+          <input type="text" id="adjust-reason" class="adjust-input" placeholder="e.g. Goodwill gesture, correction...">
+        </div>
+
+        <div class="form-error-msg" id="adjust-error" style="display:none;margin-top:.25rem"></div>
+
+        <div class="adjust-modal-footer">
+          <button class="btn btn-outline btn-full" onclick="closeAdjustModal()">Cancel</button>
+          <button class="btn btn-accent btn-full" id="adjust-submit-btn" onclick="submitAdjust('${c.id}', ${c.total_points})">Apply</button>
+        </div>`;
+
+      modal.classList.add('open');
+    }
+
+    function setSign(sign) {
+      adjustSign = sign;
+      document.getElementById('sign-add').className = 'sign-opt' + (sign === '+' ? ' selected-add' : '');
+      document.getElementById('sign-sub').className = 'sign-opt' + (sign === '-' ? ' selected-sub' : '');
+      const amtEl = document.getElementById('adjust-amount');
+      if (amtEl.value) updateAdjustPreview(parseInt(document.getElementById('adjust-submit-btn').dataset.current || 0));
+    }
+
+    function updateAdjustPreview(currentBalance) {
+      const amtEl     = document.getElementById('adjust-amount');
+      const previewEl = document.getElementById('adjust-preview');
+      if (!amtEl || !previewEl) return;
+      const amt = parseInt(amtEl.value) || 0;
+      if (!amt) { previewEl.style.display = 'none'; return; }
+      const newBal = adjustSign === '+' ? currentBalance + amt : Math.max(0, currentBalance - amt);
+      const tierFn = p => p >= 5000 ? '💎 Platinum' : p >= 1000 ? '🥇 Gold' : '🥈 Silver';
+      previewEl.style.display = 'block';
+      previewEl.innerHTML = `New balance: <strong style="color:var(--gold-accent)">${newBal.toLocaleString()} pts</strong> · Tier: ${tierFn(newBal)}`;
+    }
+
+    function closeAdjustModal() {
+      document.getElementById('adjust-modal').classList.remove('open');
+    }
+
+    async function submitAdjust(customerId, currentBalance) {
+      const amtInput    = document.getElementById('adjust-amount');
+      const reasonInput = document.getElementById('adjust-reason');
+      const errEl       = document.getElementById('adjust-error');
+      const btn         = document.getElementById('adjust-submit-btn');
+
+      const rawAmt = parseInt(amtInput?.value || 0);
+      const reason = reasonInput?.value?.trim() || '';
+
+      errEl.style.display = 'none';
+      if (!rawAmt || rawAmt <= 0) { errEl.textContent = 'Enter a valid amount greater than 0.'; errEl.style.display = 'flex'; return; }
+      if (!reason) { errEl.textContent = 'Please provide a reason for the adjustment.'; errEl.style.display = 'flex'; return; }
+
+      const delta      = adjustSign === '+' ? rawAmt : -rawAmt;
+      const newBalance = Math.max(0, currentBalance + delta);
+      const newTier    = newBalance >= 5000 ? 'platinum' : newBalance >= 1000 ? 'gold' : 'silver';
+
+      btn.disabled = true; btn.innerHTML = '<span class="btn-spinner"></span>';
+
+      try {
+        // Update profile
+        const { error: e1 } = await window.supabaseClient
+          .from('profiles')
+          .update({ total_points: newBalance, tier: newTier })
+          .eq('id', customerId);
+        if (e1) throw e1;
+
+        // Audit log
+        const { error: e2 } = await window.supabaseClient
+          .from('point_transactions')
+          .insert({
+            customer_id:      customerId,
+            transaction_type: 'adjusted',
+            points:           delta,
+            balance_after:    newBalance,
+            description:      `Admin adjustment: ${reason}`,
+            created_by:       adminProfile.id
+          });
+        if (e2) throw e2;
+
+        window.ui.showToast(`Points ${adjustSign === '+' ? 'added' : 'deducted'} successfully.`, 'success');
+        closeAdjustModal();
+        await loadCustomers();
+
+      } catch (err) {
+        errEl.textContent = 'Failed: ' + err.message;
+        errEl.style.display = 'flex';
+        btn.disabled = false; btn.innerHTML = 'Apply';
+      }
+    }
+
+    // ── Toggle Status ────────────────────────────────────────
+    async function toggleStatus(customerId, isActive) {
+      if (!confirm(`${isActive ? 'Deactivate' : 'Activate'} this customer?`)) return;
+      try {
+        const { error } = await window.supabaseClient.from('profiles')
+          .update({ is_active: !isActive }).eq('id', customerId);
+        if (error) throw error;
+        window.ui.showToast(`Customer ${isActive ? 'deactivated' : 'activated'}.`, 'success');
+        await loadCustomers();
+      } catch (err) { window.ui.showToast('Failed: ' + err.message, 'error'); }
+    }
+
+    // Close adjust modal on backdrop
+    document.getElementById('adjust-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeAdjustModal();
+    });
+
+    // ── Load ─────────────────────────────────────────────────
+    async function loadCustomers() {
+      const tbody = document.getElementById('customers-table-body');
+      tbody.innerHTML = `<tr><td colspan="8" class="loading-state"><span class="spinner"></span> Loading...</td></tr>`;
+      try {
+        const { data, error } = await window.supabaseClient
+          .from('profiles')
+          .select('*')
+          .eq('role', 'customer')
+          .order('created_at', { ascending: false });
+        if (error) throw error;
+        allCustomers = data;
+        renderStats(data);
+        renderCustomers(applyFilters());
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="error-state">Failed to load: ${err.message}</td></tr>`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      adminProfile = await window.PinkNail.requireAdmin();
+      if (!adminProfile) return;
+
+      const nameEl = document.getElementById('admin-name');
+      if (nameEl) nameEl.textContent = adminProfile.full_name;
+      const avatarEl = document.getElementById('nav-avatar-initials');
+      if (avatarEl) avatarEl.textContent = getInitials(adminProfile.full_name);
+
+      await loadCustomers();
+
+      // Search
+      document.getElementById('customer-search').addEventListener('input', window.ui.debounce(() => {
+        searchQ = document.getElementById('customer-search').value.trim();
+        renderCustomers(applyFilters());
+      }, 250));
+
+      // Tier filter
+      document.querySelectorAll('[data-tier-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-tier-filter]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeTier = btn.dataset.tierFilter;
+          renderCustomers(applyFilters());
+        });
+      });
+
+      // Logout
+      document.querySelectorAll('[data-action="logout"]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await window.supabaseClient.auth.signOut();
+          window.location.href = 'admin-login.html';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

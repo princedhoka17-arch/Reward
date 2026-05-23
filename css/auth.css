@@ -1,0 +1,587 @@
+/* ============================================================
+   auth.css — Authentication Pages Styles
+   Pink Nail Reward System
+   Login + Register pages
+   ============================================================ */
+
+/* ─── AUTH LAYOUT ───────────────────────────────────────────── */
+body[data-page="login"],
+body[data-page="register"] {
+  min-height: 100vh;
+  display: flex;
+  align-items: stretch;
+  overflow-x: hidden;
+}
+
+/* Animated background blobs */
+.auth-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.auth-bg-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.35;
+  animation: blobDrift 18s ease-in-out infinite alternate;
+}
+
+.auth-bg-blob--1 {
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(255, 61, 127, 0.6), transparent 70%);
+  top: -200px;
+  left: -150px;
+  animation-delay: 0s;
+}
+
+.auth-bg-blob--2 {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(201, 149, 106, 0.5), transparent 70%);
+  bottom: -150px;
+  right: -100px;
+  animation-delay: -9s;
+}
+
+@keyframes blobDrift {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(40px, -30px) scale(1.05); }
+  66%  { transform: translate(-20px, 20px) scale(0.97); }
+  100% { transform: translate(30px, 10px) scale(1.03); }
+}
+
+/* ─── TWO-COLUMN CONTAINER ──────────────────────────────────── */
+.auth-container {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* ─── BRAND PANEL (left) ────────────────────────────────────── */
+.auth-brand-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.5rem 3rem;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 61, 127, 0.08) 0%,
+    rgba(201, 149, 106, 0.06) 50%,
+    rgba(13, 10, 14, 0.0) 100%
+  );
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+}
+
+/* Decorative pattern */
+.auth-brand-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(255, 102, 153, 0.08) 1px, transparent 0);
+  background-size: 32px 32px;
+  pointer-events: none;
+}
+
+/* Large decorative nail art circle */
+.auth-brand-panel::after {
+  content: '💅';
+  position: absolute;
+  bottom: 15%;
+  right: -2rem;
+  font-size: 18rem;
+  opacity: 0.04;
+  transform: rotate(-20deg);
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+}
+
+.auth-brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: color var(--transition);
+  position: relative;
+}
+.auth-brand-logo .logo-icon { font-size: 1.6rem; }
+.auth-brand-logo:hover { color: var(--accent); }
+
+.auth-brand-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem 0;
+  position: relative;
+}
+
+.auth-brand-content h1 {
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 1.25rem;
+  color: var(--text-primary);
+}
+.auth-brand-content h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.auth-brand-content > p {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  max-width: 380px;
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+
+/* Features List */
+.auth-brand-features {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.auth-feature {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.auth-feature-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+/* Perk Cards (register page) */
+.auth-brand-perks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.perk-card {
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem 0.75rem;
+  text-align: center;
+  transition: border-color var(--transition);
+}
+.perk-card:hover { border-color: var(--border-hover); }
+
+.perk-value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.1;
+  margin-bottom: 0.3rem;
+}
+
+.perk-label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+/* Tier Pills */
+.auth-brand-tiers {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.tier-pill {
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid;
+}
+
+.tier-pill.tier-silver {
+  border-color: rgba(168, 178, 193, 0.3);
+  color: var(--text-muted);
+  background: rgba(168, 178, 193, 0.06);
+}
+.tier-pill.tier-gold {
+  border-color: rgba(212, 175, 55, 0.35);
+  color: var(--gold-accent);
+  background: rgba(212, 175, 55, 0.08);
+}
+.tier-pill.tier-platinum {
+  border-color: rgba(181, 168, 212, 0.35);
+  color: #B5A8D4;
+  background: rgba(181, 168, 212, 0.08);
+}
+
+/* ─── FORM PANEL (right) ────────────────────────────────────── */
+.auth-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 2rem;
+  background: var(--bg);
+  overflow-y: auto;
+}
+
+.auth-form-inner {
+  width: 100%;
+  max-width: 440px;
+  animation: fadeUp 0.35s ease both;
+}
+
+/* Form Header */
+.auth-form-header {
+  margin-bottom: 2rem;
+}
+
+.auth-form-header h2 {
+  font-size: 1.9rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.auth-form-header p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.auth-form-header p a {
+  color: var(--accent);
+  font-weight: 500;
+}
+.auth-form-header p a:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+/* ─── FORM OVERRIDES for auth pages ─────────────────────────── */
+.auth-form-inner .form-group {
+  margin-bottom: 1.1rem;
+}
+
+.auth-form-inner .input-wrapper input {
+  height: 50px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 0 1rem 0 2.75rem;
+  border-radius: var(--radius-md);
+  font-size: 0.92rem;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+
+.auth-form-inner .input-wrapper input:focus {
+  border-color: var(--accent);
+  background: var(--surface-3);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.auth-form-inner .input-wrapper input::placeholder {
+  color: var(--text-disabled);
+}
+
+/* Input validation states */
+.auth-form-inner .input-wrapper input:valid:not(:placeholder-shown) {
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.auth-form-inner .form-group label {
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+  margin-bottom: 0.35rem;
+}
+
+/* Submit button full-width with glow */
+.auth-form-inner .btn-primary.btn-full {
+  height: 50px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-top: 0.5rem;
+  box-shadow: 0 4px 20px rgba(255, 61, 127, 0.3);
+  transition: all 0.25s ease;
+}
+.auth-form-inner .btn-primary.btn-full:hover:not(:disabled) {
+  box-shadow: 0 6px 30px rgba(255, 61, 127, 0.5);
+  transform: translateY(-1px);
+}
+
+/* Form divider */
+.form-divider {
+  margin: 1.25rem 0 0.75rem;
+}
+
+/* Error message */
+.auth-form-inner .form-error-msg {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.83rem;
+  color: #FCA5A5;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.auth-form-inner .form-error-msg::before {
+  content: '⚠';
+  flex-shrink: 0;
+}
+
+/* ─── SUCCESS STATE ─────────────────────────────────────────── */
+.auth-success {
+  text-align: center;
+  padding: 2rem 1rem;
+  animation: fadeUp 0.35s ease both;
+}
+
+.auth-success .success-icon {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  display: block;
+}
+
+.auth-success h3 {
+  font-size: 1.4rem;
+  margin-bottom: 0.75rem;
+  color: var(--text-primary);
+}
+
+.auth-success p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* ─── PASSWORD STRENGTH INDICATOR ───────────────────────────── */
+.password-strength {
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: var(--surface-4);
+  margin-top: 0.4rem;
+  overflow: hidden;
+}
+
+.password-strength-bar {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.3s ease, background-color 0.3s ease;
+  width: 0%;
+}
+
+.password-strength-bar.weak   { width: 33%; background: var(--error); }
+.password-strength-bar.fair   { width: 66%; background: var(--warning); }
+.password-strength-bar.strong { width: 100%; background: var(--success); }
+
+/* ─── CHECKBOX STYLES ───────────────────────────────────────── */
+.auth-form-inner .checkbox-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.auth-form-inner .checkbox-label a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 102, 153, 0.4);
+}
+.auth-form-inner .checkbox-label a:hover {
+  text-decoration-color: var(--accent);
+}
+
+/* ─── ADMIN LOGIN ────────────────────────────────────────────── */
+body[data-page="admin-login"] .auth-brand-panel {
+  background: linear-gradient(
+    160deg,
+    rgba(59, 130, 246, 0.08) 0%,
+    rgba(139, 92, 246, 0.06) 50%,
+    transparent 100%
+  );
+}
+
+body[data-page="admin-login"] .auth-brand-panel::after {
+  content: '🛡️';
+}
+
+body[data-page="admin-login"] .auth-brand-content h1 em {
+  color: #818CF8;
+}
+
+body[data-page="admin-login"] .auth-form-inner .btn-primary.btn-full {
+  background: linear-gradient(135deg, #6366F1, #8B5CF6);
+  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+}
+body[data-page="admin-login"] .auth-form-inner .btn-primary.btn-full:hover {
+  box-shadow: 0 6px 30px rgba(99, 102, 241, 0.5);
+}
+
+body[data-page="admin-login"] .auth-form-inner .input-wrapper input:focus {
+  border-color: #818CF8;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+/* ─── RESPONSIVE ────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .auth-container {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-brand-panel {
+    display: none; /* Hide brand panel on mobile */
+  }
+
+  .auth-form-panel {
+    padding: 2rem 1.5rem;
+    min-height: 100vh;
+    align-items: flex-start;
+    padding-top: 3rem;
+  }
+
+  .auth-form-inner {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-form-panel {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .auth-form-inner .input-wrapper input {
+    height: 46px;
+    font-size: 0.88rem;
+  }
+
+  .auth-form-inner .btn-primary.btn-full {
+    height: 46px;
+    font-size: 0.9rem;
+  }
+}
+
+/* ─── SHOW BRAND PANEL AS HEADER ON MOBILE ──────────────────── */
+@media (max-width: 900px) {
+  body[data-page="login"]::before,
+  body[data-page="register"]::before {
+    content: '';
+    display: block;
+    height: 4px;
+    background: linear-gradient(90deg, var(--pink-500), var(--rose-gold));
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+  }
+
+  .auth-form-header {
+    text-align: center;
+    margin-bottom: 1.75rem;
+  }
+
+  .auth-form-header::before {
+    content: '💅 Pink Nail';
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 1.25rem;
+  }
+}
+
+/* ─── LOADING OVERLAY (full page) ───────────────────────────── */
+.auth-loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 10, 14, 0.85);
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.auth-loading-overlay .spinner {
+  width: 40px;
+  height: 40px;
+  border-width: 3px;
+}
+
+.auth-loading-overlay p {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+
+/* =========================================================
+   AUTH MOBILE RESPONSIVE
+========================================================= */
+
+@media (max-width: 992px) {
+
+  .auth-container {
+    grid-template-columns: 1fr !important;
+    min-height: auto;
+  }
+
+  .auth-brand-panel {
+    display: none;
+  }
+
+}
+
+@media (max-width: 768px) {
+
+  .auth-form-panel {
+    padding: 2rem 1.2rem;
+  }
+
+  .auth-form-inner {
+    max-width: 100%;
+  }
+
+  .auth-form-header h2 {
+    font-size: 2rem;
+  }
+
+  .form-group {
+    margin-bottom: 1.25rem;
+  }
+
+  .btn-full {
+    width: 100%;
+  }
+
+}

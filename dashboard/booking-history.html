@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking History — Pink Nail Reward</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <style>
+    /* Stats strip */
+    .history-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .history-stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.25rem;
+      display: flex; align-items: center; gap: .85rem;
+    }
+    .history-stat-icon {
+      font-size: 1.5rem; width: 42px; height: 42px;
+      background: var(--surface-3); border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .history-stat-value { font-size: 1.3rem; font-weight: 700; font-family: var(--font-display); color: var(--text-primary); line-height: 1; }
+    .history-stat-label { font-size: .72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+
+    /* Filter + Search bar */
+    .history-controls {
+      display: flex; align-items: center; gap: .75rem;
+      flex-wrap: wrap; margin-bottom: 1.25rem;
+    }
+    .history-search-wrap {
+      position: relative; flex: 1; min-width: 200px; max-width: 320px;
+    }
+    .history-search-icon {
+      position: absolute; left: .9rem; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); pointer-events: none;
+    }
+    .history-search-input {
+      width: 100%; height: 40px;
+      padding: 0 1rem 0 2.6rem;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-full); color: var(--text-primary);
+      font-family: var(--font-body); font-size: .87rem; outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .history-search-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .history-search-input::placeholder { color: var(--text-disabled); }
+
+    /* Table card */
+    .history-table-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); overflow: hidden;
+    }
+    .history-table-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border);
+      background: var(--surface-1);
+    }
+    .history-table-title { font-size: .92rem; font-weight: 600; }
+    .history-table-count { font-size: .75rem; color: var(--text-muted); background: var(--surface-3); padding: .15rem .6rem; border-radius: var(--radius-full); }
+
+    .history-table-scroll { overflow-x: auto; }
+    .history-table-scroll::-webkit-scrollbar { height: 4px; }
+    .history-table-scroll::-webkit-scrollbar-thumb { background: var(--surface-4); border-radius: 2px; }
+
+    .history-table {
+      width: 100%; border-collapse: collapse; font-size: .86rem; min-width: 680px;
+    }
+    .history-table th {
+      text-align: left; padding: .8rem 1.25rem;
+      font-size: .72rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--text-muted);
+      border-bottom: 1px solid var(--border); background: var(--surface-1);
+      white-space: nowrap;
+    }
+    .history-table td {
+      padding: .95rem 1.25rem;
+      border-bottom: 1px solid rgba(255,102,153,.06);
+      vertical-align: middle;
+    }
+    .history-table tbody tr:hover td { background: rgba(255,255,255,.02); }
+    .history-table tbody tr:last-child td { border-bottom: none; }
+
+    .svc-cell { display: flex; align-items: center; gap: .75rem; }
+    .svc-cell-icon {
+      width: 36px; height: 36px; border-radius: var(--radius-md);
+      background: var(--surface-3); display: flex; align-items: center;
+      justify-content: center; font-size: 1.05rem; flex-shrink: 0;
+    }
+    .svc-cell-name  { font-weight: 500; color: var(--text-primary); }
+    .svc-cell-cat   { font-size: .73rem; color: var(--text-muted); }
+
+    .pts-chip {
+      display: inline-flex; align-items: center; gap: .25rem;
+      font-size: .75rem; font-weight: 600; color: var(--gold-accent);
+      background: rgba(212,175,55,.1); border: 1px solid rgba(212,175,55,.2);
+      padding: .15rem .55rem; border-radius: var(--radius-full);
+    }
+
+    /* Cancel button */
+    .btn-cancel {
+      font-size: .75rem; padding: .28rem .75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(239,68,68,.3);
+      color: #FCA5A5; background: rgba(239,68,68,.08);
+      transition: all var(--transition); cursor: pointer;
+    }
+    .btn-cancel:hover { background: rgba(239,68,68,.18); border-color: var(--error); }
+
+    /* Empty + no results */
+    .history-empty {
+      padding: 4rem 2rem; text-align: center;
+    }
+    .history-empty-icon { font-size: 3rem; margin-bottom: .75rem; }
+    .history-empty h3   { font-size: 1rem; color: var(--text-secondary); margin-bottom: .4rem; }
+    .history-empty p    { font-size: .83rem; color: var(--text-muted); }
+
+    @media (max-width: 900px) { .history-stats { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 480px) { .history-stats { grid-template-columns: 1fr 1fr; gap: .75rem; } }
+  </style>
+</head>
+<body data-page="booking-history">
+
+  <!-- SIDEBAR -->
+  <aside class="dash-sidebar" id="dash-sidebar">
+    <div class="dash-sidebar-brand">
+      <a href="../index.html" class="nav-brand">
+        <span class="logo-icon">💅</span><span>Pink Nail</span>
+      </a>
+    </div>
+    <div class="dash-sidebar-user">
+      <div class="sidebar-avatar"><span id="nav-avatar-initials">P</span></div>
+      <div class="sidebar-user-info">
+        <span id="nav-user-name" class="sidebar-user-name">Loading...</span>
+        <span id="nav-user-tier" class="sidebar-user-tier"></span>
+      </div>
+    </div>
+    <nav class="dash-nav">
+      <a href="customer-dashboard.html" class="dash-nav-link">
+        <span class="dash-nav-icon">🏠</span> Dashboard
+      </a>
+      <a href="../booking.html" class="dash-nav-link">
+        <span class="dash-nav-icon">📅</span> Book Appointment
+      </a>
+      <a href="booking-history.html" class="dash-nav-link active">
+        <span class="dash-nav-icon">📋</span> Booking History
+      </a>
+      <a href="rewards.html" class="dash-nav-link">
+        <span class="dash-nav-icon">🎁</span> My Rewards
+      </a>
+    </nav>
+    <div class="dash-sidebar-footer">
+      <button data-action="logout" class="dash-logout-btn">
+        <span>Sign Out</span>
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <button class="sidebar-toggle" id="sidebar-toggle"><span></span><span></span><span></span></button>
+      <div class="topbar-right">
+        <a href="../booking.html" class="btn btn-primary btn-sm">+ Book Now</a>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <div class="dash-greeting-row">
+        <div>
+          <h1 style="font-size:1.6rem;font-weight:700">Booking <em>History</em></h1>
+          <p style="font-size:.85rem;color:var(--text-muted);margin-top:.2rem">All your past and upcoming appointments</p>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="history-stats">
+        <div class="history-stat">
+          <div class="history-stat-icon">📅</div>
+          <div><div class="history-stat-value" id="hs-total">—</div><div class="history-stat-label">Total</div></div>
+        </div>
+        <div class="history-stat">
+          <div class="history-stat-icon">✅</div>
+          <div><div class="history-stat-value" id="hs-completed">—</div><div class="history-stat-label">Completed</div></div>
+        </div>
+        <div class="history-stat">
+          <div class="history-stat-icon">⏳</div>
+          <div><div class="history-stat-value" id="hs-upcoming">—</div><div class="history-stat-label">Upcoming</div></div>
+        </div>
+        <div class="history-stat">
+          <div class="history-stat-icon">💰</div>
+          <div><div class="history-stat-value" id="hs-spent">—</div><div class="history-stat-label">Total Spent</div></div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="history-controls">
+        <div class="history-search-wrap">
+          <span class="history-search-icon">
+            <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </span>
+          <input type="text" class="history-search-input" id="history-search" placeholder="Search service, date...">
+        </div>
+        <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+          <button class="filter-btn active" data-status-filter="all">All</button>
+          <button class="filter-btn" data-status-filter="pending">Pending</button>
+          <button class="filter-btn" data-status-filter="confirmed">Confirmed</button>
+          <button class="filter-btn" data-status-filter="completed">Completed</button>
+          <button class="filter-btn" data-status-filter="cancelled">Cancelled</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="history-table-card">
+        <div class="history-table-header">
+          <span class="history-table-title">All Bookings</span>
+          <span class="history-table-count" id="history-count">Loading...</span>
+        </div>
+        <div class="history-table-scroll">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Date &amp; Time</th>
+                <th>Amount</th>
+                <th>Points</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body">
+              <tr><td colspan="6" class="loading-state"><span class="spinner"></span> Loading bookings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/script.js"></script>
+  <script>
+    const catIcons = { manicure:'💅', pedicure:'🦶', 'nail-art':'🎨', extension:'✨', spa:'🌿' };
+    let allBookings = [];
+    let activeStatus = 'all';
+    let searchQuery  = '';
+    let currentProfile = null;
+
+    function formatTime(timeStr) {
+      if (!timeStr) return '';
+      const [h, m] = timeStr.split(':').map(Number);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const hr   = h > 12 ? h - 12 : (h === 0 ? 12 : h);
+      return `${hr}:${String(m).padStart(2,'0')} ${ampm}`;
+    }
+
+    function applyFilters() {
+      return allBookings.filter(b => {
+        const matchStatus = activeStatus === 'all' || b.status === activeStatus;
+        const q = searchQuery.toLowerCase();
+        const matchSearch = !q
+          || b.service?.name?.toLowerCase().includes(q)
+          || b.booking_date?.includes(q)
+          || b.id.toLowerCase().includes(q);
+        return matchStatus && matchSearch;
+      });
+    }
+
+    function renderTable(bookings) {
+      const tbody   = document.getElementById('history-table-body');
+      const countEl = document.getElementById('history-count');
+      if (countEl) countEl.textContent = `${bookings.length} booking${bookings.length !== 1 ? 's' : ''}`;
+
+      if (!bookings.length) {
+        tbody.innerHTML = `
+          <tr><td colspan="6">
+            <div class="history-empty">
+              <div class="history-empty-icon">📋</div>
+              <h3>${searchQuery || activeStatus !== 'all' ? 'No bookings match your filter' : 'No bookings yet'}</h3>
+              <p>${searchQuery || activeStatus !== 'all' ? 'Try a different filter or search term.' : 'Ready for your first appointment?'}</p>
+              ${!searchQuery && activeStatus === 'all' ? `<a href="../booking.html" class="btn btn-primary btn-sm" style="margin-top:1rem">Book Now</a>` : ''}
+            </div>
+          </td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = bookings.map(b => {
+        const pts = b.points_earned || 0;
+        const canCancel = b.status === 'pending';
+        return `
+          <tr>
+            <td>
+              <div class="svc-cell">
+                <div class="svc-cell-icon">${catIcons[b.service?.category] || '💆'}</div>
+                <div>
+                  <div class="svc-cell-name">${b.service?.name || '—'}</div>
+                  <div class="svc-cell-cat">${b.service?.duration_mins || '—'} min · #${b.id.substring(0,8).toUpperCase()}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div style="font-weight:500;color:var(--text-primary)">${window.ui.formatDate(b.booking_date)}</div>
+              <div style="font-size:.78rem;color:var(--text-muted)">${formatTime(b.booking_time)}</div>
+            </td>
+            <td style="font-weight:600;color:var(--accent)">${window.ui.formatCurrency(b.total_amount)}</td>
+            <td>
+              ${pts > 0
+                ? `<span class="pts-chip">💎 +${pts}</span>`
+                : `<span style="color:var(--text-muted);font-size:.78rem">${b.status === 'completed' ? '0 pts' : '—'}</span>`}
+            </td>
+            <td>${window.ui.getStatusBadge(b.status)}</td>
+            <td>
+              ${canCancel
+                ? `<button class="btn-cancel" onclick="cancelBooking('${b.id}')">Cancel</button>`
+                : `<span style="color:var(--text-muted);font-size:.78rem">—</span>`}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderStats(bookings) {
+      const completed = bookings.filter(b => b.status === 'completed');
+      const upcoming  = bookings.filter(b => ['pending','confirmed'].includes(b.status));
+      const spent     = completed.reduce((s, b) => s + parseFloat(b.total_amount), 0);
+      document.getElementById('hs-total').textContent     = bookings.length;
+      document.getElementById('hs-completed').textContent = completed.length;
+      document.getElementById('hs-upcoming').textContent  = upcoming.length;
+      document.getElementById('hs-spent').textContent     = window.ui.formatCurrency(spent);
+    }
+
+    async function cancelBooking(bookingId) {
+      if (!confirm('Cancel this booking? This cannot be undone.')) return;
+      try {
+        const { error } = await window.supabaseClient
+          .from('bookings')
+          .update({ status: 'cancelled' })
+          .eq('id', bookingId)
+          .eq('customer_id', currentProfile.id)
+          .eq('status', 'pending');
+        if (error) throw error;
+        window.ui.showToast('Booking cancelled.', 'info');
+        allBookings = allBookings.map(b => b.id === bookingId ? { ...b, status: 'cancelled' } : b);
+        renderStats(allBookings);
+        renderTable(applyFilters());
+      } catch (err) {
+        window.ui.showToast('Failed to cancel: ' + err.message, 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await window.PinkNail.requireAuth();
+      currentProfile = await window.PinkNail.getCurrentProfile();
+      if (!currentProfile) return;
+      if (currentProfile.role === 'admin') { window.location.href = '/admin/booking-management.html'; return; }
+
+      // Load bookings
+      try {
+        allBookings = await window.PinkNail.fetchCustomerBookings(currentProfile.id, 200);
+        renderStats(allBookings);
+        renderTable(allBookings);
+      } catch (err) {
+        console.error('[History] load error:', err);
+        document.getElementById('history-table-body').innerHTML =
+          `<tr><td colspan="6" class="error-state">Failed to load bookings. Please refresh.</td></tr>`;
+      }
+
+      // Status filter
+      document.querySelectorAll('[data-status-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-status-filter]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeStatus = btn.dataset.statusFilter;
+          renderTable(applyFilters());
+        });
+      });
+
+      // Search
+      const searchInput = document.getElementById('history-search');
+      if (searchInput) {
+        searchInput.addEventListener('input', window.ui.debounce(() => {
+          searchQuery = searchInput.value.trim();
+          renderTable(applyFilters());
+        }, 250));
+      }
+
+      // Logout
+      document.querySelectorAll('[data-action="logout"]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await window.supabaseClient.auth.signOut();
+          window.location.href = '../index.html';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

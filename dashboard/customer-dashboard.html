@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Dashboard — Pink Nail Reward</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <style>
+    /* ── Reward NEW badge ── */
+    .new-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--accent), #FF6B35);
+      color: #fff;
+      font-size: .58rem;
+      font-weight: 800;
+      letter-spacing: .07em;
+      padding: .1rem .4rem;
+      border-radius: var(--radius-full);
+      vertical-align: middle;
+      margin-left: .3rem;
+      text-transform: uppercase;
+      animation: _pulseBadge 2s ease-in-out infinite;
+    }
+    @keyframes _pulseBadge {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:.75; transform:scale(1.08); }
+    }
+
+    /* ── Reward notification banner ── */
+    .reward-notif-banner {
+      display: none;
+      align-items: center;
+      gap: 1rem;
+      background: linear-gradient(135deg, rgba(255,61,127,.1), rgba(255,107,53,.06));
+      border: 1px solid rgba(255,102,153,.25);
+      border-radius: var(--radius-xl);
+      padding: 1rem 1.5rem;
+      animation: fadeUp .4s ease both;
+    }
+    .reward-notif-icon { font-size: 1.75rem; flex-shrink: 0; }
+    .reward-notif-body { flex: 1; }
+    .reward-notif-body p { font-size: .87rem; color: var(--text-secondary); margin: 0; }
+    .reward-notif-close {
+      background: none; border: none; color: var(--text-muted);
+      font-size: 1.1rem; cursor: pointer; padding: .25rem;
+      border-radius: 50%; width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+    }
+    .reward-notif-close:hover { background: var(--surface-3); color: var(--text-primary); }
+
+    /* ── Mobile dashboard ── */
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .dash-two-col { grid-template-columns: 1fr; }
+      .points-hero-card { flex-direction: column; gap: 1.25rem; padding: 1.5rem; }
+      .points-hero-right { width: 100%; }
+    }
+    @media (max-width: 480px) {
+      .dash-content { padding: 1rem; gap: 1rem; }
+      .stats-grid { gap: .65rem; }
+      .stat-card  { padding: .9rem 1rem; }
+      .stat-value { font-size: 1.2rem; }
+      .dash-greeting { font-size: 1.3rem; }
+      .points-big-number { font-size: 2.25rem; }
+    }
+  </style>
+</head>
+<body data-page="dashboard">
+
+  <!-- SIDEBAR -->
+  <aside class="dash-sidebar" id="dash-sidebar">
+    <div class="dash-sidebar-brand">
+      <a href="../index.html" class="nav-brand"><span class="logo-icon">💅</span><span>Pink Nail</span></a>
+    </div>
+    <div class="dash-sidebar-user">
+      <div class="sidebar-avatar"><span id="nav-avatar-initials">P</span></div>
+      <div class="sidebar-user-info">
+        <span id="nav-user-name" class="sidebar-user-name">Loading…</span>
+        <span id="nav-user-tier"  class="sidebar-user-tier"></span>
+      </div>
+    </div>
+    <nav class="dash-nav">
+      <a href="customer-dashboard.html" class="dash-nav-link active"><span class="dash-nav-icon">🏠</span> Dashboard</a>
+      <a href="../booking.html"          class="dash-nav-link"><span class="dash-nav-icon">📅</span> Book Appointment</a>
+      <a href="booking-history.html"     class="dash-nav-link"><span class="dash-nav-icon">📋</span> Booking History</a>
+      <a href="rewards.html"             class="dash-nav-link"><span class="dash-nav-icon">🎁</span> My Rewards</a>
+    </nav>
+    <div class="dash-sidebar-footer">
+      <button data-action="logout" class="dash-logout-btn">
+        <span>Sign Out</span>
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <button class="sidebar-toggle" id="sidebar-toggle"><span></span><span></span><span></span></button>
+      <div class="topbar-right">
+        <a href="../booking.html" class="btn btn-primary btn-sm">+ Book Now</a>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <!-- Reward notification banner (shown by dashboard.js when new rewards exist) -->
+      <div class="reward-notif-banner" id="reward-notification-banner">
+        <span class="reward-notif-icon">🎁</span>
+        <div class="reward-notif-body">
+          <p id="reward-notif-text">New rewards are available!</p>
+        </div>
+        <a href="rewards.html" class="btn btn-accent btn-sm">View Rewards</a>
+        <button class="reward-notif-close" onclick="this.closest('.reward-notif-banner').style.display='none'" aria-label="Dismiss">✕</button>
+      </div>
+
+      <!-- Greeting -->
+      <div class="dash-greeting-row">
+        <h1 id="dash-greeting" class="dash-greeting">Welcome! 💅</h1>
+        <div class="dash-tier-badge" id="dash-tier"></div>
+      </div>
+
+      <!-- Points Hero -->
+      <div class="points-hero-card">
+        <div class="points-hero-left">
+          <div class="points-big-label">Your Points</div>
+          <div class="points-big-number" id="dash-points">—</div>
+        </div>
+        <div class="points-hero-right">
+          <div class="tier-progress-section">
+            <div class="tier-progress-track">
+              <div class="tier-progress-bar" id="tier-progress-bar" style="width:0%"></div>
+            </div>
+            <div class="tier-progress-label" id="tier-progress-label"></div>
+          </div>
+          <div class="tier-markers">
+            <span class="tier-marker tier-silver">🥈 Silver</span>
+            <span class="tier-marker tier-gold">🥇 Gold</span>
+            <span class="tier-marker tier-platinum">💎 Platinum</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-info"><span class="stat-value" id="stat-total-bookings">—</span><span class="stat-label">Total Bookings</span></div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-info"><span class="stat-value" id="stat-completed-bookings">—</span><span class="stat-label">Completed</span></div></div>
+        <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-info"><span class="stat-value" id="stat-total-spent">—</span><span class="stat-label">Total Spent</span></div></div>
+        <div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-info"><span class="stat-value" id="stat-points-to-next">—</span><span class="stat-label">Pts to Next Tier</span></div></div>
+      </div>
+
+      <!-- Two column -->
+      <div class="dash-two-col">
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h3>Recent Bookings</h3>
+            <a href="booking-history.html" class="dash-card-link">View all →</a>
+          </div>
+          <div id="recent-bookings" class="dash-card-body">
+            <div class="loading-state"><span class="spinner"></span></div>
+          </div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <h3>Points History</h3>
+            <span class="dash-card-badge">Recent 8</span>
+          </div>
+          <div id="point-history" class="dash-card-body">
+            <div class="loading-state"><span class="spinner"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Available Rewards -->
+      <div class="dash-card">
+        <div class="dash-card-header">
+          <h3>Available Rewards</h3>
+          <a href="rewards.html" class="dash-card-link">Redeem rewards →</a>
+        </div>
+        <div id="available-rewards" class="dash-card-body rewards-grid-mini">
+          <div class="loading-state"><span class="spinner"></span></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script src="../js/script.js"></script>
+</body>
+</html>

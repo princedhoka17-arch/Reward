@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Confirmed — Pink Nail Reward</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body data-page="confirm-email">
+
+  <div class="auth-bg">
+    <div class="auth-bg-blob auth-bg-blob--1"></div>
+    <div class="auth-bg-blob auth-bg-blob--2"></div>
+  </div>
+
+  <!-- Loading -->
+  <div id="ce-loading" style="position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:1rem">
+    <div class="spinner" style="width:36px;height:36px;border-width:3px"></div>
+    <p style="color:var(--text-muted);font-size:.85rem">Confirming your email…</p>
+  </div>
+
+  <div class="auth-container">
+
+    <div class="auth-brand-panel">
+      <a href="../index.html" class="auth-brand-logo">
+        <span class="logo-icon">💅</span><span>Pink Nail</span>
+      </a>
+      <div class="auth-brand-content">
+        <h1>Welcome to<br><em>Pink Nail.</em></h1>
+        <p>Your loyalty journey starts now. Earn points on every visit and unlock exclusive rewards.</p>
+        <div class="auth-brand-features">
+          <div class="auth-feature"><span class="auth-feature-icon">🏆</span><span>Earn 10 pts per ₹100 spent</span></div>
+          <div class="auth-feature"><span class="auth-feature-icon">🎁</span><span>Redeem for discounts & freebies</span></div>
+          <div class="auth-feature"><span class="auth-feature-icon">💎</span><span>Unlock Silver, Gold & Platinum tiers</span></div>
+        </div>
+      </div>
+      <div class="auth-brand-tiers">
+        <span class="tier-pill tier-silver">🥈 Silver</span>
+        <span class="tier-pill tier-gold">🥇 Gold</span>
+        <span class="tier-pill tier-platinum">💎 Platinum</span>
+      </div>
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="auth-form-inner">
+
+        <!-- Success -->
+        <div id="ce-success" style="display:none;text-align:center;padding:1.5rem 0">
+          <div style="font-size:3.5rem;margin-bottom:1rem;animation:_ceBounce .6s ease both">🎉</div>
+          <style>@keyframes _ceBounce{0%{transform:scale(0)}60%{transform:scale(1.15)}100%{transform:scale(1)}}</style>
+          <h2 style="margin-bottom:.5rem">Email Confirmed!</h2>
+          <p style="color:var(--text-secondary);margin-bottom:2rem;line-height:1.75">
+            Your Pink Nail account is now active.<br>
+            You're ready to book, earn and redeem!
+          </p>
+
+          <!-- Welcome card -->
+          <div style="background:linear-gradient(135deg,rgba(255,61,127,.1),rgba(201,149,106,.07));border:1px solid rgba(255,102,153,.2);border-radius:var(--radius-xl);padding:1.5rem;margin-bottom:2rem;text-align:left">
+            <div style="font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:.75rem">Your Starting Benefits</div>
+            <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.6rem">
+              <span style="font-size:1.3rem">🥈</span>
+              <div>
+                <div style="font-weight:600;font-size:.9rem">Silver Member</div>
+                <div style="font-size:.78rem;color:var(--text-muted)">You start as a Silver member</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.6rem">
+              <span style="font-size:1.3rem">💎</span>
+              <div>
+                <div style="font-weight:600;font-size:.9rem">10 pts per ₹100 spent</div>
+                <div style="font-size:.78rem;color:var(--text-muted)">Awarded after service completion</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.75rem">
+              <span style="font-size:1.3rem">🎁</span>
+              <div>
+                <div style="font-weight:600;font-size:.9rem">Redeem from 200 pts</div>
+                <div style="font-size:.78rem;color:var(--text-muted)">Discounts, freebies and more</div>
+              </div>
+            </div>
+          </div>
+
+          <a href="login.html" class="btn btn-primary btn-full" style="margin-bottom:.75rem">Sign In to Your Account</a>
+          <a href="../index.html" class="btn btn-ghost btn-full">Go to Homepage</a>
+        </div>
+
+        <!-- Error / expired -->
+        <div id="ce-error" style="display:none;text-align:center;padding:1.5rem 0">
+          <div style="font-size:3.5rem;margin-bottom:1rem">⚠️</div>
+          <h3 style="margin-bottom:.5rem">Confirmation Failed</h3>
+          <p style="color:var(--text-secondary);line-height:1.75;margin-bottom:1.75rem" id="ce-error-msg">
+            This confirmation link has expired or is invalid.<br>
+            Please register again or contact support.
+          </p>
+          <a href="register.html" class="btn btn-primary btn-full" style="margin-bottom:.75rem">Create Account Again</a>
+          <a href="login.html" class="btn btn-ghost btn-full">Back to Sign In</a>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script>
+  (function () {
+    var _client = window.supabaseClient;
+    if (!_client) { console.error('[ConfirmEmail] supabaseClient not found'); return; }
+
+    document.addEventListener('DOMContentLoaded', async function () {
+      var hash   = window.location.hash;
+      var params = new URLSearchParams(hash.replace(/^#/, ''));
+      var type   = params.get('type');
+
+      try {
+        // Supabase v2 auto-processes the confirmation hash
+        var res = await _client.auth.getSession();
+        var session = res.data && res.data.session;
+
+        if (session && (type === 'signup' || type === 'email')) {
+          // Ensure profile exists (trigger fallback)
+          try {
+            await _client.rpc('create_profile_for_user', {
+              p_id:        session.user.id,
+              p_email:     session.user.email,
+              p_full_name: (session.user.user_metadata && session.user.user_metadata.full_name) || session.user.email.split('@')[0],
+              p_phone:     null
+            });
+          } catch (rpcErr) { console.warn('[ConfirmEmail] RPC:', rpcErr.message); }
+
+          document.getElementById('ce-loading').style.display  = 'none';
+          document.getElementById('ce-success').style.display  = 'block';
+        } else {
+          throw new Error('No valid confirmation session found.');
+        }
+      } catch (e) {
+        console.error('[ConfirmEmail]', e.message);
+        document.getElementById('ce-loading').style.display    = 'none';
+        document.getElementById('ce-error').style.display      = 'block';
+        var msgEl = document.getElementById('ce-error-msg');
+        if (msgEl) msgEl.innerHTML = 'This confirmation link has <strong>expired</strong> or is invalid.<br>Please sign up again.';
+      }
+    });
+
+  }());
+  </script>
+</body>
+</html>

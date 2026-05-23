@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login — Pink Nail Reward</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/auth.css">
+  <style>
+    body[data-page="admin-login"] {
+      --accent:      #818CF8;
+      --accent-hover:#6366F1;
+      --accent-glow: rgba(129,140,248,.2);
+    }
+    body[data-page="admin-login"] .auth-bg-blob--1 {
+      background: radial-gradient(circle, rgba(99,102,241,.5), transparent 70%);
+    }
+    body[data-page="admin-login"] .auth-bg-blob--2 {
+      background: radial-gradient(circle, rgba(139,92,246,.4), transparent 70%);
+    }
+    body[data-page="admin-login"] .auth-brand-panel {
+      background: linear-gradient(160deg, rgba(99,102,241,.08) 0%, rgba(139,92,246,.06) 50%, transparent 100%);
+    }
+    body[data-page="admin-login"] .auth-brand-content h1 em { color: #818CF8; }
+
+    body[data-page="admin-login"] .auth-form-inner .btn-primary {
+      background:  linear-gradient(135deg, #6366F1, #8B5CF6);
+      box-shadow:  0 4px 20px rgba(99,102,241,.3);
+      height:      50px;
+      font-size:   .95rem;
+      font-weight: 600;
+    }
+    body[data-page="admin-login"] .auth-form-inner .btn-primary:hover {
+      box-shadow: 0 6px 30px rgba(99,102,241,.5);
+    }
+    body[data-page="admin-login"] .auth-form-inner .input-wrapper input:focus {
+      border-color: #818CF8;
+      box-shadow:   0 0 0 3px rgba(129,140,248,.2);
+    }
+
+    .admin-badge {
+      display:        inline-flex;
+      align-items:    center;
+      gap:            .4rem;
+      background:     rgba(99,102,241,.12);
+      border:         1px solid rgba(99,102,241,.3);
+      color:          #818CF8;
+      border-radius:  var(--radius-full);
+      padding:        .3rem .9rem;
+      font-size:      .75rem;
+      font-weight:    600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom:  1.5rem;
+    }
+
+    .admin-security-note {
+      display:       flex;
+      align-items:   flex-start;
+      gap:           .6rem;
+      background:    rgba(245,158,11,.07);
+      border:        1px solid rgba(245,158,11,.2);
+      border-radius: var(--radius-md);
+      padding:       .7rem .9rem;
+      font-size:     .78rem;
+      color:         #FCD34D;
+      margin-bottom: 1.25rem;
+    }
+    .admin-security-note svg { flex-shrink: 0; margin-top: .05rem; }
+
+    .admin-divider-link {
+      display:         flex;
+      align-items:     center;
+      justify-content: center;
+      gap:             .5rem;
+      margin-top:      1.25rem;
+      font-size:       .82rem;
+      color:           var(--text-muted);
+    }
+    .admin-divider-link a { color: #818CF8; }
+
+    /* Loading overlay shown while we silently clear any existing session */
+    #page-loading {
+      position:        fixed;
+      inset:           0;
+      background:      var(--bg);
+      display:         flex;
+      align-items:     center;
+      justify-content: center;
+      z-index:         9999;
+      flex-direction:  column;
+      gap:             1rem;
+    }
+    #page-loading p {
+      font-size:  .85rem;
+      color:      var(--text-muted);
+    }
+    #page-loading .spinner {
+      width:        32px;
+      height:       32px;
+      border:       3px solid var(--border);
+      border-top-color: #818CF8;
+      border-radius:50%;
+      animation:    spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body data-page="admin-login">
+
+  <!-- Shown while the page signs out any existing session silently -->
+  <div id="page-loading">
+    <div class="spinner"></div>
+    <p>Loading Admin Portal…</p>
+  </div>
+
+  <div class="auth-bg">
+    <div class="auth-bg-blob auth-bg-blob--1"></div>
+    <div class="auth-bg-blob auth-bg-blob--2"></div>
+  </div>
+
+  <!-- Main content — hidden until ready -->
+  <div class="auth-container" id="main-content" style="display:none">
+
+    <!-- Brand Panel -->
+    <div class="auth-brand-panel">
+      <a href="../index.html" class="auth-brand-logo">
+        <span class="logo-icon">💅</span>
+        <span>Pink Nail</span>
+      </a>
+      <div class="auth-brand-content">
+        <h1>Admin <em>Portal</em></h1>
+        <p>Manage bookings, customers, rewards, and loyalty points from your central control panel.</p>
+        <div class="auth-brand-features">
+          <div class="auth-feature">
+            <span class="auth-feature-icon">📅</span>
+            <span>Approve &amp; complete bookings</span>
+          </div>
+          <div class="auth-feature">
+            <span class="auth-feature-icon">💎</span>
+            <span>Award and adjust loyalty points</span>
+          </div>
+          <div class="auth-feature">
+            <span class="auth-feature-icon">🎁</span>
+            <span>Manage rewards catalog</span>
+          </div>
+          <div class="auth-feature">
+            <span class="auth-feature-icon">👥</span>
+            <span>View all customer accounts</span>
+          </div>
+        </div>
+      </div>
+      <div class="auth-brand-tiers">
+        <span class="tier-pill tier-silver">📊 Analytics</span>
+        <span class="tier-pill tier-gold">🛡️ Secure Access</span>
+        <span class="tier-pill tier-platinum">⚡ Real-time</span>
+      </div>
+    </div>
+
+    <!-- Form Panel -->
+    <div class="auth-form-panel">
+      <div class="auth-form-inner">
+
+        <div class="admin-badge">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618
+                 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622
+                 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          Administrator Access Only
+        </div>
+
+        <div class="auth-form-header">
+          <h2>Admin Sign In</h2>
+          <p>Restricted to authorised staff only</p>
+        </div>
+
+        <div class="admin-security-note">
+          <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667
+                 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464
+                 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+          This page is for authorised staff only. Unauthorised access attempts are logged.
+        </div>
+
+        <form id="admin-login-form" novalidate>
+
+          <div class="form-group">
+            <label for="email">Admin Email</label>
+            <div class="input-wrapper">
+              <span class="input-icon">
+                <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0
+                       10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"/>
+                </svg>
+              </span>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="admin@pinknail.in"
+                autocomplete="username"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+              <span class="input-icon">
+                <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0
+                       00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+              </span>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Admin password"
+                autocomplete="current-password"
+                required
+              >
+              <button type="button" class="input-toggle-btn" id="toggle-pwd" aria-label="Toggle password">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943
+                       9.542 7-1.274 4.057-5.064 7-9.542 7-4.477
+                       0-8.268-2.943-9.542-7z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-error-msg" id="login-error" style="display:none"></div>
+
+          <button type="submit" id="login-btn" class="btn btn-primary btn-full">
+            Sign In to Admin Panel
+          </button>
+
+        </form>
+
+        <div class="admin-divider-link">
+          <span>Not an admin?</span>
+          <a href="../auth/login.html">Customer login →</a>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /auth-container -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    var _client  = window.supabaseClient;
+    var _loading = document.getElementById('page-loading');
+    var _main    = document.getElementById('main-content');
+    var _form    = null;
+    var _btn     = null;
+    var _errEl   = null;
+
+    // ── STEP 1: On page load, always sign out any existing session.
+    //            This ensures the admin login form is ALWAYS shown,
+    //            regardless of who was logged in before.
+    //            A customer who stumbles here will be signed out of
+    //            their session and must re-login via customer login.
+    document.addEventListener('DOMContentLoaded', async function () {
+      if (!_client) {
+        showPageError('Supabase client not loaded. Check script order.');
+        return;
+      }
+
+      // Sign out any existing session silently.
+      // This prevents a logged-in customer from being auto-redirected
+      // to the customer dashboard when the admin visits this page.
+      try {
+        var sessionRes = await _client.auth.getSession();
+        var hasSession = !!(sessionRes.data && sessionRes.data.session);
+
+        if (hasSession) {
+          console.log('[AdminLogin] Existing session found — signing out to show fresh admin login');
+          await _client.auth.signOut();
+        }
+      } catch (e) {
+        console.warn('[AdminLogin] Pre-signout check failed (non-fatal):', e.message);
+      }
+
+      // Show the form now
+      _loading.style.display = 'none';
+      _main.style.display    = '';
+
+      // Grab DOM refs after content is visible
+      _form  = document.getElementById('admin-login-form');
+      _btn   = document.getElementById('login-btn');
+      _errEl = document.getElementById('login-error');
+
+      // Password toggle
+      document.getElementById('toggle-pwd').addEventListener('click', function () {
+        var pwdEl = document.getElementById('password');
+        pwdEl.type = pwdEl.type === 'password' ? 'text' : 'password';
+      });
+
+      // Form submit
+      _form.addEventListener('submit', handleAdminLogin);
+    });
+
+    // ── STEP 2: Handle admin login
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      clearError();
+
+      var email = document.getElementById('email').value.trim();
+      var pass  = document.getElementById('password').value;
+
+      if (!email || !pass) {
+        showError('Please enter your email and password.');
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        console.log('[AdminLogin] Attempting sign in for:', email);
+
+        // 1. Sign in with Supabase Auth
+        var authRes = await _client.auth.signInWithPassword({
+          email:    email,
+          password: pass
+        });
+        if (authRes.error) throw authRes.error;
+
+        var userId = authRes.data.user.id;
+        console.log('[AdminLogin] Auth success for user:', userId);
+
+        // 2. Fetch profile and verify role = 'admin'
+        var profRes = await _client
+          .from('profiles')
+          .select('role, full_name, is_active')
+          .eq('id', userId)
+          .single();
+
+        if (profRes.error) {
+          await _client.auth.signOut();
+          throw new Error('Could not verify admin role. Please contact support.');
+        }
+
+        var profile = profRes.data;
+        console.log('[AdminLogin] Profile role:', profile.role);
+
+        // 3. Role check — must be 'admin'
+        if (profile.role !== 'admin') {
+          await _client.auth.signOut();
+          throw new Error('Access denied. This portal is for administrators only. Use the customer login instead.');
+        }
+
+        // 4. Active check
+        if (!profile.is_active) {
+          await _client.auth.signOut();
+          throw new Error('Your admin account has been deactivated. Contact support.');
+        }
+
+        // 5. All good — redirect to admin dashboard
+        console.log('[AdminLogin] Admin verified:', profile.full_name, '— redirecting');
+
+        if (window.PinkNail && window.PinkNail.ui) {
+          window.PinkNail.ui.showToast('Welcome, ' + profile.full_name + '! 🛡️', 'success');
+        }
+
+        setTimeout(function () {
+          window.location.href = 'booking-management.html';
+        }, 600);
+
+      } catch (err) {
+        console.error('[AdminLogin] Error:', err.message);
+        await _client.auth.signOut(); // ensure no partial session
+        showError(mapError(err.message));
+        setLoading(false);
+      }
+    }
+
+    // ── Helpers
+    function setLoading(isLoading) {
+      if (!_btn) return;
+      _btn.disabled  = isLoading;
+      _btn.innerHTML = isLoading
+        ? '<span style="display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);' +
+          'border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;' +
+          'vertical-align:middle;margin-right:8px"></span>Signing in…'
+        : 'Sign In to Admin Panel';
+    }
+
+    function showError(msg) {
+      if (!_errEl) return;
+      _errEl.textContent  = msg;
+      _errEl.style.display = 'flex';
+    }
+
+    function clearError() {
+      if (!_errEl) return;
+      _errEl.style.display = 'none';
+    }
+
+    function showPageError(msg) {
+      _loading.innerHTML = '<p style="color:#EF4444;font-size:.9rem;padding:2rem">' + msg + '</p>';
+    }
+
+    function mapError(msg) {
+      if (!msg) return 'Login failed. Please try again.';
+      var m = msg.toLowerCase();
+      if (m.includes('invalid login') || m.includes('invalid credentials') || m.includes('invalid email or password'))
+        return 'Incorrect email or password.';
+      if (m.includes('email not confirmed'))
+        return 'Please confirm your email address first.';
+      if (m.includes('rate limit') || m.includes('too many'))
+        return 'Too many attempts. Please wait a moment.';
+      return msg;
+    }
+
+  }());
+  </script>
+</body>
+</html>

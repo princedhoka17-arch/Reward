@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gallery — Pink Nail Reward</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── Hero ── */
+    .gallery-hero {
+      padding: 5rem 0 3rem;
+      background: linear-gradient(to bottom, var(--surface-1), var(--bg));
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .gallery-hero h1 { margin-bottom: .5rem; }
+    .gallery-hero p  { max-width: 480px; margin: .4rem auto 0; }
+
+    /* ── Filter bar ── */
+    .gallery-filter-bar {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem;
+      padding: 2rem 0 1.5rem;
+    }
+
+    /* ── Grid ── */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.1rem;
+      padding-bottom: 4rem;
+    }
+    .gallery-item {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 1 / 1;
+      position: relative;
+      cursor: pointer;
+      background: var(--surface-2);
+      display: flex; align-items: center; justify-content: center;
+      transition: all .25s ease;
+    }
+    .gallery-item:hover {
+      border-color: var(--accent);
+      transform: scale(1.03);
+      box-shadow: var(--shadow-pink);
+      z-index: 2;
+    }
+    /* Real image support */
+    .gallery-item img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: var(--radius-lg);
+    }
+    /* Placeholder tile (shown when no real image) */
+    .gallery-placeholder {
+      display: flex; flex-direction: column; align-items: center;
+      gap: .6rem; padding: 1.5rem; text-align: center; position: relative; z-index: 1;
+    }
+    .gallery-placeholder-icon  { font-size: 2.8rem; }
+    .gallery-placeholder-label { font-size: .8rem; font-weight: 600; color: var(--text-secondary); }
+    .gallery-placeholder-sub   { font-size: .7rem; color: var(--text-muted); }
+
+    /* Hover overlay */
+    .gallery-overlay {
+      position: absolute; inset: 0; z-index: 3;
+      background: linear-gradient(to top, rgba(0,0,0,.78) 0%, rgba(0,0,0,.1) 55%, transparent 100%);
+      opacity: 0; transition: opacity .25s;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 1rem;
+      border-radius: var(--radius-lg);
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+    .gallery-overlay-label { font-size: .82rem; font-weight: 600; color: #fff; margin-bottom: .25rem; }
+    .gallery-overlay-actions { display: flex; gap: .5rem; }
+    .gallery-overlay-btn {
+      padding: .3rem .75rem; border-radius: var(--radius-full);
+      font-size: .72rem; font-weight: 600; border: none; cursor: pointer;
+      transition: all .2s;
+    }
+    .gallery-overlay-btn.expand { background: rgba(255,255,255,.15); color: #fff; }
+    .gallery-overlay-btn.expand:hover { background: rgba(255,255,255,.28); }
+    .gallery-overlay-btn.book   { background: var(--accent); color: #fff; }
+    .gallery-overlay-btn.book:hover { background: var(--accent-hover); }
+
+    /* NEW badge */
+    .gallery-new-badge {
+      position: absolute; top: .6rem; right: .6rem; z-index: 4;
+      background: var(--accent); color: #fff;
+      font-size: .62rem; font-weight: 800;
+      text-transform: uppercase; letter-spacing: .07em;
+      padding: .18rem .5rem; border-radius: var(--radius-full);
+    }
+
+    /* CTA */
+    .gallery-cta { text-align: center; padding: 3rem 0; border-top: 1px solid var(--border); }
+    .gallery-cta h3 { margin-bottom: .5rem; }
+    .gallery-cta p  { margin-bottom: 1.5rem; }
+
+    /* ══════════════════════════════════════════
+       LIGHTBOX
+    ══════════════════════════════════════════ */
+    .lightbox {
+      display: none;
+      position: fixed; inset: 0; z-index: 9000;
+      background: rgba(0,0,0,.88);
+      backdrop-filter: blur(10px);
+      align-items: center; justify-content: center;
+      padding: 1.25rem;
+      animation: _lbIn .2s ease both;
+    }
+    .lightbox.open { display: flex; }
+    @keyframes _lbIn { from{opacity:0} to{opacity:1} }
+
+    .lightbox-inner {
+      position: relative;
+      max-width: 700px; max-height: 90vh;
+      width: 100%;
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    /* Close button */
+    .lb-close {
+      position: absolute; top: -2.5rem; right: 0;
+      width: 40px; height: 40px;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50%; color: #fff; font-size: 1.15rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .2s; flex-shrink: 0;
+    }
+    .lb-close:hover { background: rgba(255,255,255,.25); transform: scale(1.1); }
+
+    /* Prev / Next arrows */
+    .lb-arrow {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      width: 44px; height: 44px;
+      background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50%; color: #fff; font-size: 1.2rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all .2s; z-index: 9001;
+      user-select: none;
+    }
+    .lb-arrow:hover { background: rgba(255,255,255,.22); }
+    .lb-arrow.prev { left: 1rem; }
+    .lb-arrow.next { right: 1rem; }
+
+    /* Image / placeholder display */
+    .lb-media {
+      width: 100%; max-height: 65vh;
+      border-radius: var(--radius-lg);
+      object-fit: contain;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lb-media img { width:100%; height:100%; object-fit:cover; border-radius:var(--radius-lg); }
+    .lb-media-placeholder {
+      width: 100%; min-height: 300px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1rem;
+    }
+    .lb-media-placeholder .lb-icon { font-size: 5rem; }
+    .lb-media-placeholder .lb-name { font-size: 1.1rem; font-weight: 600; }
+
+    /* Caption */
+    .lb-caption {
+      margin-top: 1rem; text-align: center; width: 100%;
+    }
+    .lb-caption h4 { font-size: 1rem; font-weight: 600; margin-bottom: .3rem; }
+    .lb-caption p  { font-size: .82rem; color: var(--text-muted); }
+    .lb-caption-actions { display: flex; gap: .75rem; justify-content: center; margin-top: 1rem; }
+
+    /* Dots indicator */
+    .lb-dots {
+      display: flex; gap: .4rem; justify-content: center; margin-top: .9rem;
+    }
+    .lb-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: rgba(255,255,255,.25); transition: all .2s; cursor: pointer;
+    }
+    .lb-dot.active { background: var(--accent); transform: scale(1.3); }
+
+    /* Touch swipe hint */
+    .lb-swipe-hint {
+      font-size: .7rem; color: rgba(255,255,255,.3);
+      margin-top: .5rem; display: none;
+    }
+    @media (pointer: coarse) { .lb-swipe-hint { display: block; } }
+
+    /* ── Mobile responsive ── */
+    @media (max-width: 600px) {
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: .75rem; }
+      .lb-arrow { display: none; } /* use swipe on mobile */
+    }
+    @media (max-width: 380px) {
+      .gallery-grid { grid-template-columns: 1fr 1fr; gap: .6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand"><span class="logo-icon">💅</span><span>Pink Nail</span></a>
+    <div class="nav-links" id="nav-links">
+      <a href="index.html">Home</a>
+      <a href="services.html">Services</a>
+      <a href="gallery.html" class="active">Gallery</a>
+      <a href="contact.html">Contact</a>
+      <a href="booking.html" class="btn btn-outline btn-sm">Book Now</a>
+      <a href="auth/login.html" class="btn btn-primary btn-sm" id="nav-auth-btn">Sign In</a>
+    </div>
+    <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+  </nav>
+
+  <!-- Hero -->
+  <div class="gallery-hero">
+    <div class="container">
+      <span style="display:inline-block;background:rgba(255,102,153,.1);border:1px solid rgba(255,102,153,.25);border-radius:999px;padding:.3rem 1rem;font-size:.78rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1rem">Our Work</span>
+      <h1>Nail Art <em>Gallery</em></h1>
+      <p>Inspiration for your next appointment. Click any image to enlarge.</p>
+    </div>
+  </div>
+
+  <!-- Image naming guide (visible in source, useful for developer) -->
+  <!--
+    ═══════════════════════════════════════════════════════════
+    IMAGE FILE NAMES — save inside /images/ folder
+    ═══════════════════════════════════════════════════════════
+    gallery-01.jpg  — Classic French Manicure
+    gallery-02.jpg  — Gel Ombre Nails
+    gallery-03.jpg  — Floral Nail Art
+    gallery-04.jpg  — Acrylic Extensions
+    gallery-05.jpg  — Spa Pedicure
+    gallery-06.jpg  — Glitter Gel Manicure
+    gallery-07.jpg  — Abstract Nail Art
+    gallery-08.jpg  — Natural Manicure
+    gallery-09.jpg  — Chrome Powder Finish
+    gallery-10.jpg  — Deluxe Pedicure
+    gallery-11.jpg  — Marble Nail Design
+    gallery-12.jpg  — Full Set Acrylic
+
+    Recommended size: 800×800 px, JPEG quality 85
+    Max supported: unlimited (add more items to galleryItems array)
+    ═══════════════════════════════════════════════════════════
+  -->
+
+  <div class="container">
+    <div class="gallery-filter-bar">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="manicure">Manicure</button>
+      <button class="filter-btn" data-filter="gel">Gel</button>
+      <button class="filter-btn" data-filter="nail-art">Nail Art</button>
+      <button class="filter-btn" data-filter="extension">Extensions</button>
+      <button class="filter-btn" data-filter="pedicure">Pedicure</button>
+    </div>
+
+    <div class="gallery-grid" id="gallery-grid"></div>
+
+    <div class="gallery-cta">
+      <h3>Love What You See?</h3>
+      <p>Book your appointment and bring your nail inspiration to life.</p>
+      <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+        <a href="booking.html" class="btn btn-primary btn-lg">Book Now</a>
+        <a href="https://instagram.com/pinknailsin" target="_blank" rel="noopener"
+           class="btn btn-outline btn-lg">📸 @pinknailsin</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© 2024 Pink Nail Reward System. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- ══ LIGHTBOX ══ -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <button class="lb-arrow prev" id="lb-prev" aria-label="Previous">&#8592;</button>
+    <button class="lb-arrow next" id="lb-next" aria-label="Next">&#8594;</button>
+
+    <div class="lightbox-inner">
+      <button class="lb-close" id="lb-close" aria-label="Close lightbox">✕</button>
+
+      <div class="lb-media" id="lb-media"></div>
+
+      <div class="lb-caption" id="lb-caption"></div>
+      <div class="lb-dots"  id="lb-dots"></div>
+      <p class="lb-swipe-hint">Swipe left / right to navigate</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+  (function () {
+
+    // ══════════════════════════════════════════════════════
+    // GALLERY DATA
+    // To use real images: set image: 'images/gallery-01.jpg'
+    // If image is null, the colourful placeholder tile shows.
+    // isNew: true → shows "NEW" badge (remove after a month)
+    // ══════════════════════════════════════════════════════
+    var galleryItems = [
+      { id:1,  label:'Classic French Manicure', icon:'💅', category:'manicure',  color:'rgba(255,61,127,.09)',  image:'images/gallery-01.jpg', isNew:false },
+      { id:2,  label:'Gel Ombre Nails',          icon:'✨', category:'gel',        color:'rgba(201,149,106,.11)', image:'images/gallery-01.jpg', isNew:true  },
+      { id:3,  label:'Floral Nail Art',          icon:'🌸', category:'nail-art',   color:'rgba(168,85,247,.09)',  image:'images/gallery-01.jpg', isNew:true  },
+      { id:4,  label:'Acrylic Extensions',       icon:'💎', category:'extension',  color:'rgba(212,175,55,.09)',  image:null, isNew:false },
+      { id:5,  label:'Spa Pedicure',             icon:'🦶', category:'pedicure',   color:'rgba(16,185,129,.09)',  image:null, isNew:false },
+      { id:6,  label:'Glitter Gel Manicure',     icon:'✨', category:'gel',        color:'rgba(255,102,153,.11)', image:null, isNew:false },
+      { id:7,  label:'Abstract Nail Art',        icon:'🎨', category:'nail-art',   color:'rgba(99,102,241,.09)',  image:null, isNew:false },
+      { id:8,  label:'Natural Manicure',         icon:'💅', category:'manicure',   color:'rgba(201,149,106,.09)', image:null, isNew:false },
+      { id:9,  label:'Chrome Powder Finish',     icon:'✨', category:'extension',  color:'rgba(255,61,127,.07)',  image:null, isNew:false },
+      { id:10, label:'Deluxe Pedicure',          icon:'🌿', category:'pedicure',   color:'rgba(16,185,129,.11)',  image:null, isNew:false },
+      { id:11, label:'Marble Nail Design',       icon:'🎨', category:'nail-art',   color:'rgba(148,163,184,.09)', image:null, isNew:false },
+      { id:12, label:'Full Set Acrylic',         icon:'💎', category:'extension',  color:'rgba(212,175,55,.11)',  image:null, isNew:false }
+    ];
+
+    var activeFilter = 'all';
+    var filteredList = galleryItems.slice();
+    var lbIndex      = 0;
+
+    // ── Render grid ──────────────────────────────────────
+    function renderGallery(items) {
+      filteredList = items;
+      var grid = document.getElementById('gallery-grid');
+      if (!items.length) {
+        grid.innerHTML = '<p class="empty-state" style="grid-column:1/-1">No items in this category.</p>';
+        return;
+      }
+      grid.innerHTML = items.map(function (item, i) {
+        var mediaHtml = item.image
+          ? '<img src="' + item.image + '" alt="' + item.label + '" loading="lazy">'
+          : '<div class="gallery-placeholder">' +
+              '<span class="gallery-placeholder-icon">' + item.icon + '</span>' +
+              '<span class="gallery-placeholder-label">' + item.label + '</span>' +
+              '<span class="gallery-placeholder-sub">Tap to enlarge</span>' +
+            '</div>';
+
+        return '<div class="gallery-item" data-index="' + i + '" data-category="' + item.category + '"' +
+                    ' style="background:' + item.color + '"' +
+                    ' onclick="openLightbox(' + i + ')"' +
+                    ' role="button" tabindex="0"' +
+                    ' aria-label="View ' + item.label + '">' +
+                  mediaHtml +
+                  (item.isNew ? '<span class="gallery-new-badge">NEW</span>' : '') +
+                  '<div class="gallery-overlay">' +
+                    '<span class="gallery-overlay-label">' + item.label + '</span>' +
+                    '<div class="gallery-overlay-actions">' +
+                      '<button class="gallery-overlay-btn expand" onclick="event.stopPropagation();openLightbox(' + i + ')">🔍 Enlarge</button>' +
+                      '<button class="gallery-overlay-btn book" onclick="event.stopPropagation();location.href=\'booking.html\'">Book</button>' +
+                    '</div>' +
+                  '</div>' +
+               '</div>';
+      }).join('');
+
+      // Keyboard navigation for accessibility
+      document.querySelectorAll('.gallery-item').forEach(function(el) {
+        el.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+        });
+      });
+    }
+
+    // ── Lightbox ─────────────────────────────────────────
+    function openLightbox(index) {
+      lbIndex = index;
+      renderLightboxSlide();
+      document.getElementById('lightbox').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function renderLightboxSlide() {
+      var item    = filteredList[lbIndex];
+      var media   = document.getElementById('lb-media');
+      var caption = document.getElementById('lb-caption');
+      var dots    = document.getElementById('lb-dots');
+      if (!item) return;
+
+      // Media
+      if (item.image) {
+        media.innerHTML = '<img src="' + item.image + '" alt="' + item.label + '">';
+      } else {
+        media.innerHTML =
+          '<div class="lb-media-placeholder" style="background:' + item.color + '">' +
+            '<span class="lb-icon">' + item.icon + '</span>' +
+            '<span class="lb-name">' + item.label + '</span>' +
+          '</div>';
+      }
+
+      // Caption
+      caption.innerHTML =
+        '<h4>' + item.label + '</h4>' +
+        '<p>' + categoryLabel(item.category) + ' · ' + (lbIndex + 1) + ' of ' + filteredList.length + '</p>' +
+        '<div class="lb-caption-actions">' +
+          '<a href="booking.html" class="btn btn-primary btn-sm">Book This Style</a>' +
+          '<a href="https://instagram.com/pinknailsin" target="_blank" rel="noopener" class="btn btn-outline btn-sm">📸 Follow Us</a>' +
+        '</div>';
+
+      // Dots
+      dots.innerHTML = filteredList.map(function(_, i) {
+        return '<div class="lb-dot' + (i === lbIndex ? ' active' : '') + '" onclick="goToSlide(' + i + ')"></div>';
+      }).join('');
+    }
+
+    function goToSlide(i) {
+      lbIndex = (i + filteredList.length) % filteredList.length;
+      renderLightboxSlide();
+    }
+
+    function categoryLabel(cat) {
+      var m = { manicure:'Manicure', gel:'Gel', 'nail-art':'Nail Art', extension:'Extensions', pedicure:'Pedicure' };
+      return m[cat] || cat;
+    }
+
+    // ── Touch / swipe support ────────────────────────────
+    var touchStartX = 0;
+    document.getElementById('lightbox').addEventListener('touchstart', function(e) {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    document.getElementById('lightbox').addEventListener('touchend', function(e) {
+      var dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) > 50) { dx < 0 ? goToSlide(lbIndex + 1) : goToSlide(lbIndex - 1); }
+    }, { passive: true });
+
+    // ── Keyboard navigation ──────────────────────────────
+    document.addEventListener('keydown', function(e) {
+      var lb = document.getElementById('lightbox');
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'ArrowRight') goToSlide(lbIndex + 1);
+      if (e.key === 'ArrowLeft')  goToSlide(lbIndex - 1);
+      if (e.key === 'Escape')     closeLightbox();
+    });
+
+    // ── Event bindings ───────────────────────────────────
+    document.getElementById('lb-close').addEventListener('click', closeLightbox);
+    document.getElementById('lb-prev').addEventListener('click', function() { goToSlide(lbIndex - 1); });
+    document.getElementById('lb-next').addEventListener('click', function() { goToSlide(lbIndex + 1); });
+
+    // Close on backdrop click (not on inner content)
+    document.getElementById('lightbox').addEventListener('click', function(e) {
+      if (e.target === this) closeLightbox();
+    });
+
+    // Expose for inline onclick
+    window.openLightbox = openLightbox;
+    window.goToSlide    = goToSlide;
+
+    // ── Init ─────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', async function () {
+      renderGallery(galleryItems);
+
+      // Filter buttons
+      document.querySelectorAll('[data-filter]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-filter]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          activeFilter = btn.getAttribute('data-filter');
+          var filtered = activeFilter === 'all'
+            ? galleryItems
+            : galleryItems.filter(function(i) { return i.category === activeFilter; });
+          renderGallery(filtered);
+        });
+      });
+
+      // Nav auth state
+      try {
+        var user = await window.PinkNail.getCurrentUser();
+        var navBtn = document.getElementById('nav-auth-btn');
+        if (navBtn && user) { navBtn.textContent = 'Dashboard'; navBtn.href = 'dashboard/customer-dashboard.html'; }
+      } catch(e) {}
+    });
+
+  }());
+  </script>
+</body>
+</html>

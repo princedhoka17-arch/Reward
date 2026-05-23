@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Rewards — Pink Nail Reward</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <style>
+    /* Points banner */
+    .rewards-banner {
+      background: linear-gradient(135deg, rgba(201,149,106,.12), rgba(212,175,55,.07), var(--surface-2));
+      border: 1px solid rgba(201,149,106,.25);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 1.5rem; flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+      position: relative; overflow: hidden;
+    }
+    .rewards-banner::after {
+      content: '💎';
+      position: absolute; right: 1.5rem; top: 50%;
+      transform: translateY(-50%);
+      font-size: 5rem; opacity: .05;
+      pointer-events: none; user-select: none;
+    }
+    .rewards-banner-left { display: flex; align-items: center; gap: 1.25rem; }
+    .rewards-banner-points {
+      font-family: var(--font-display);
+      font-size: 2.5rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--rose-gold), var(--gold-accent));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+    .rewards-banner-label {
+      font-size: .78rem; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: .07em;
+      margin-bottom: .2rem;
+    }
+    .rewards-banner-tier { margin-top: .35rem; }
+
+    /* Tier progress mini */
+    .tier-track-mini {
+      flex: 1; min-width: 180px; max-width: 320px;
+    }
+    .tier-track-mini-bar {
+      height: 6px; background: var(--surface-4);
+      border-radius: var(--radius-full); overflow: hidden; margin: .4rem 0;
+    }
+    .tier-track-mini-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--rose-gold), var(--gold-accent));
+      border-radius: var(--radius-full);
+      transition: width .8s ease;
+    }
+    .tier-track-mini-label { font-size: .75rem; color: var(--text-muted); }
+
+    /* Tabs */
+    .rewards-tabs {
+      display: flex; gap: .25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+    }
+    .rewards-tab-btn {
+      padding: .65rem 1.25rem;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      font-size: .87rem; font-weight: 500;
+      color: var(--text-muted); background: none; border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer; transition: all var(--transition);
+      margin-bottom: -1px;
+    }
+    .rewards-tab-btn:hover { color: var(--text-primary); }
+    .rewards-tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      background: rgba(255,102,153,.04);
+    }
+    .rewards-tab-panel { display: none; }
+    .rewards-tab-panel.active { display: block; }
+
+    /* Rewards grid */
+    .rewards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1.25rem;
+    }
+    .reward-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      display: flex; flex-direction: column; gap: .85rem;
+      transition: all var(--transition);
+      position: relative; overflow: hidden;
+    }
+    .reward-card.available {
+      border-color: rgba(201,149,106,.25);
+    }
+    .reward-card.available:hover {
+      border-color: var(--rose-gold);
+      box-shadow: 0 0 24px rgba(201,149,106,.15);
+      transform: translateY(-3px);
+    }
+    .reward-card.locked { opacity: .6; }
+    .reward-card.locked:hover { opacity: .75; }
+
+    /* Shimmer on available */
+    .reward-card.available::before {
+      content: '';
+      position: absolute; top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.03), transparent);
+      transition: left .6s ease;
+    }
+    .reward-card.available:hover::before { left: 150%; }
+
+    .reward-card-top {
+      display: flex; align-items: flex-start; justify-content: space-between;
+    }
+    .reward-icon-wrap {
+      width: 52px; height: 52px;
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+    }
+    .reward-min-tier {
+      font-size: .68rem; font-weight: 600;
+      padding: .2rem .6rem; border-radius: var(--radius-full);
+      border: 1px solid;
+    }
+    .reward-min-tier.tier-silver { color: var(--text-muted); border-color: rgba(168,178,193,.3); }
+    .reward-min-tier.tier-gold   { color: var(--gold-accent); border-color: rgba(212,175,55,.3); }
+    .reward-min-tier.tier-platinum { color: #B5A8D4; border-color: rgba(181,168,212,.3); }
+
+    .reward-name { font-size: 1rem; font-weight: 700; }
+    .reward-desc { font-size: .8rem; color: var(--text-muted); }
+
+    .reward-value-row { display: flex; align-items: center; gap: .5rem; }
+    .reward-discount-tag {
+      font-size: .88rem; font-weight: 700; color: var(--success);
+      background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.2);
+      padding: .2rem .65rem; border-radius: var(--radius-full);
+    }
+    .reward-freebie-tag {
+      font-size: .88rem; font-weight: 700; color: var(--gold-accent);
+      background: rgba(212,175,55,.1); border: 1px solid rgba(212,175,55,.2);
+      padding: .2rem .65rem; border-radius: var(--radius-full);
+    }
+
+    .reward-card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: .75rem; border-top: 1px solid var(--border); margin-top: auto;
+    }
+    .reward-pts-cost {
+      display: flex; align-items: center; gap: .35rem;
+      font-size: .85rem; font-weight: 600; color: var(--text-secondary);
+    }
+    .reward-pts-short { font-size: .75rem; color: var(--text-muted); }
+
+    /* Redemption History */
+    .redemption-history-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); overflow: hidden;
+    }
+    .redemption-history-header {
+      padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border);
+      background: var(--surface-1);
+      font-size: .92rem; font-weight: 600;
+    }
+    .redemption-table {
+      width: 100%; border-collapse: collapse; font-size: .86rem;
+    }
+    .redemption-table th {
+      text-align: left; padding: .8rem 1.25rem;
+      font-size: .72rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .06em; color: var(--text-muted);
+      border-bottom: 1px solid var(--border); background: var(--surface-1);
+    }
+    .redemption-table td {
+      padding: .9rem 1.25rem;
+      border-bottom: 1px solid rgba(255,102,153,.06);
+      vertical-align: middle;
+    }
+    .redemption-table tr:last-child td { border-bottom: none; }
+    .redemption-table tr:hover td { background: rgba(255,255,255,.02); }
+
+    /* Redeem Modal */
+    #redeem-modal { z-index: 3000; }
+    .redeem-modal-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); padding: 2rem;
+      width: 100%; max-width: 460px;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn .2s ease both;
+    }
+    @keyframes modalIn {
+      from { opacity:0; transform:scale(.95) translateY(10px) }
+      to   { opacity:1; transform:none }
+    }
+    .redeem-reward-preview {
+      display: flex; gap: .85rem; align-items: flex-start;
+      background: var(--surface-3); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1rem; margin: 1.25rem 0;
+    }
+    .redeem-preview-icon { font-size: 2rem; }
+    .redeem-summary-rows { margin: 1rem 0; }
+    .redeem-summary-row {
+      display: flex; justify-content: space-between;
+      padding: .45rem 0;
+      border-bottom: 1px solid rgba(255,102,153,.07);
+      font-size: .87rem;
+    }
+    .redeem-summary-row:last-child { border-bottom: none; }
+    .redeem-summary-row.total { font-weight: 700; padding-top: .7rem; }
+    .redeem-summary-label { color: var(--text-muted); }
+    .redeem-modal-note {
+      background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.2);
+      border-radius: var(--radius-md); padding: .65rem 1rem;
+      font-size: .8rem; color: #FCD34D; margin-bottom: 1.25rem;
+    }
+    .redeem-modal-footer {
+      display: flex; gap: .75rem; justify-content: flex-end;
+      border-top: 1px solid var(--border); padding-top: 1.25rem; margin-top: 1rem;
+    }
+  </style>
+</head>
+<body data-page="rewards">
+
+  <!-- SIDEBAR -->
+  <aside class="dash-sidebar" id="dash-sidebar">
+    <div class="dash-sidebar-brand">
+      <a href="../index.html" class="nav-brand">
+        <span class="logo-icon">💅</span><span>Pink Nail</span>
+      </a>
+    </div>
+    <div class="dash-sidebar-user">
+      <div class="sidebar-avatar"><span id="nav-avatar-initials">P</span></div>
+      <div class="sidebar-user-info">
+        <span id="nav-user-name" class="sidebar-user-name">Loading...</span>
+        <span id="nav-user-tier" class="sidebar-user-tier"></span>
+      </div>
+    </div>
+    <nav class="dash-nav">
+      <a href="customer-dashboard.html" class="dash-nav-link"><span class="dash-nav-icon">🏠</span> Dashboard</a>
+      <a href="../booking.html"          class="dash-nav-link"><span class="dash-nav-icon">📅</span> Book Appointment</a>
+      <a href="booking-history.html"     class="dash-nav-link"><span class="dash-nav-icon">📋</span> Booking History</a>
+      <a href="rewards.html"             class="dash-nav-link active"><span class="dash-nav-icon">🎁</span> My Rewards</a>
+    </nav>
+    <div class="dash-sidebar-footer">
+      <button data-action="logout" class="dash-logout-btn">
+        <span>Sign Out</span>
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <button class="sidebar-toggle" id="sidebar-toggle"><span></span><span></span><span></span></button>
+      <div class="topbar-right">
+        <a href="../booking.html" class="btn btn-primary btn-sm">+ Book Now</a>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <div class="dash-greeting-row">
+        <div>
+          <h1 style="font-size:1.6rem;font-weight:700">My <em>Rewards</em></h1>
+          <p style="font-size:.85rem;color:var(--text-muted);margin-top:.2rem">Redeem your points for discounts and free services</p>
+        </div>
+      </div>
+
+      <!-- Points Banner -->
+      <div class="rewards-banner">
+        <div class="rewards-banner-left">
+          <div>
+            <div class="rewards-banner-label">Available Points</div>
+            <div class="rewards-banner-points" id="banner-points">—</div>
+            <div class="rewards-banner-tier" id="banner-tier"></div>
+          </div>
+        </div>
+        <div class="tier-track-mini" id="tier-track-mini-wrap">
+          <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:.25rem" id="tier-track-label">—</div>
+          <div class="tier-track-mini-bar">
+            <div class="tier-track-mini-fill" id="tier-track-fill" style="width:0%"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:.7rem;color:var(--text-muted);margin-top:.3rem">
+            <span>🥈 Silver</span><span>🥇 Gold</span><span>💎 Platinum</span>
+          </div>
+        </div>
+        <a href="../booking.html" class="btn btn-accent btn-sm">Earn More Points</a>
+      </div>
+
+      <!-- Tabs -->
+      <div class="rewards-tabs">
+        <button class="rewards-tab-btn active" data-tab="available">Available Rewards</button>
+        <button class="rewards-tab-btn" data-tab="history">Redemption History</button>
+      </div>
+
+      <!-- Tab: Available -->
+      <div class="rewards-tab-panel active" id="tab-available">
+        <div class="rewards-grid" id="rewards-grid">
+          <div class="loading-state" style="grid-column:1/-1"><span class="spinner"></span> Loading rewards...</div>
+        </div>
+      </div>
+
+      <!-- Tab: History -->
+      <div class="rewards-tab-panel" id="tab-history">
+        <div class="redemption-history-card">
+          <div class="redemption-history-header">Redemption History</div>
+          <div style="overflow-x:auto">
+            <table class="redemption-table">
+              <thead>
+                <tr>
+                  <th>Reward</th>
+                  <th>Type</th>
+                  <th>Points Used</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="redemption-tbody">
+                <tr><td colspan="5" class="loading-state"><span class="spinner"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Redeem Modal -->
+  <div class="modal" id="redeem-modal">
+    <div class="redeem-modal-box" id="redeem-modal-content">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/rewards.js"></script>
+  <script src="../js/script.js"></script>
+  <script>
+    // Tab switching
+    document.querySelectorAll('.rewards-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.rewards-tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.rewards-tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+        if (btn.dataset.tab === 'history') loadRedemptionHistory();
+      });
+    });
+
+    // Close modal on backdrop click
+    document.getElementById('redeem-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeRedeemModal();
+    });
+
+    // Logout
+    document.querySelectorAll('[data-action="logout"]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        await window.supabaseClient.auth.signOut();
+        window.location.href = '../index.html';
+      });
+    });
+  </script>
+</body>
+</html>

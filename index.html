@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pink Nail Reward — Premium Nail Salon &amp; Loyalty Program</title>
+  <meta name="description" content="Book premium nail services and earn loyalty points with every visit. Three membership tiers — Silver, Gold, Platinum.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ════════════════════════════════════════════════
+       HERO
+    ════════════════════════════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+      padding: 6rem 0 4rem;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 70% at 70% 40%, rgba(255,61,127,.13) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 60% at 20% 80%, rgba(201,149,106,.1)  0%, transparent 60%),
+        var(--bg);
+    }
+    .hero-bg-pattern {
+      position: absolute; inset: 0; z-index: 0;
+      background-image: radial-gradient(circle at 1px 1px, rgba(255,102,153,.06) 1px, transparent 0);
+      background-size: 36px 36px;
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: 1fr 1fr;
+      align-items: center; gap: 4rem;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(255,102,153,.1); border: 1px solid rgba(255,102,153,.25);
+      border-radius: var(--radius-full); padding: .35rem 1rem;
+      font-size: .78rem; font-weight: 600; color: var(--accent);
+      text-transform: uppercase; letter-spacing: .08em; margin-bottom: 1.25rem;
+    }
+    .hero-title {
+      font-size: clamp(2.2rem,5vw,4rem); font-weight: 700;
+      line-height: 1.06; margin-bottom: 1.25rem;
+    }
+    .hero-title em { color: var(--accent); font-style: italic; }
+    .hero-subtitle {
+      font-size: 1.05rem; color: var(--text-secondary);
+      line-height: 1.75; max-width: 480px; margin-bottom: 2rem;
+    }
+    .hero-cta-group { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .hero-trust {
+      display: flex; align-items: center; gap: .75rem;
+      margin-top: 2.5rem; padding-top: 2rem;
+      border-top: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .hero-trust-item {
+      display: flex; flex-direction: column;
+      padding-right: .75rem; border-right: 1px solid var(--border);
+    }
+    .hero-trust-item:last-child { border-right: none; }
+    .hero-trust-value { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; }
+    .hero-trust-label { font-size: .72rem; color: var(--text-muted); }
+
+    /* ── Hero Visual ─────────────────────────────────────── */
+    .hero-visual {
+      position: relative; z-index: 2;
+      display: flex; justify-content: center; align-items: center;
+    }
+    .hero-card-stack {
+      position: relative;
+      width: 340px; height: 440px;
+      /* Enough space so floating badges never overlap the card stack */
+    }
+
+    /* Loyalty cards stacked */
+    .loyalty-card {
+      position: absolute;
+      width: 290px;
+      border-radius: 20px; padding: 1.75rem;
+      box-shadow: 0 16px 48px rgba(0,0,0,.5);
+      transition: transform .3s ease;
+      /* Prevent cards overlapping floating badges */
+      pointer-events: none;
+    }
+    .loyalty-card--main {
+      background: linear-gradient(135deg, #1e0f2a, #2d1640);
+      border: 1px solid rgba(255,102,153,.25);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+    }
+    .loyalty-card--back1 {
+      background: linear-gradient(135deg, #160b20, #221236);
+      border: 1px solid var(--border);
+      top: 48%; left: 50%;
+      transform: translate(-50%, -50%) rotate(5deg);
+      z-index: 2; opacity: .6;
+    }
+    .loyalty-card--back2 {
+      background: linear-gradient(135deg, #110819, #1a0e2b);
+      border: 1px solid var(--border);
+      top: 52%; left: 50%;
+      transform: translate(-50%, -50%) rotate(-4deg);
+      z-index: 1; opacity: .35;
+    }
+    .card-logo {
+      display: flex; align-items: center; gap: .5rem;
+      font-family: var(--font-display); font-size: 1rem; font-weight: 600;
+      color: var(--text-primary); margin-bottom: 1.75rem;
+    }
+    .card-tier-label  { font-size: .65rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--text-muted); margin-bottom: .25rem; }
+    .card-tier-value  { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; color: var(--gold-accent); margin-bottom: 1.35rem; }
+    .card-points-row  { display: flex; align-items: flex-end; gap: .4rem; margin-bottom: 1.5rem; }
+    .card-points-num  { font-family: var(--font-display); font-size: 2.1rem; font-weight: 700; color: var(--text-primary); line-height: 1; }
+    .card-points-label{ font-size: .75rem; color: var(--text-muted); padding-bottom: .25rem; }
+    .card-progress-track { height: 4px; background: rgba(255,255,255,.08); border-radius: var(--radius-full); overflow: hidden; margin-bottom: .4rem; }
+    .card-progress-fill  { height: 100%; background: linear-gradient(90deg, var(--accent), var(--rose-gold)); border-radius: var(--radius-full); }
+    .card-name { font-size: .78rem; color: var(--text-secondary); margin-top: .85rem; }
+
+    /* ── Floating badges — FIXED z-index & positioning ─── */
+    /*
+       KEY FIX: badges are absolutely positioned relative to
+       .hero-card-stack. They must have z-index > 3 so they
+       sit above the card layers. Opacity raised to 1 so they're
+       always fully visible. Positioned outside the card footprint.
+    */
+    .hero-float-badge {
+      position: absolute;
+      background: var(--surface-2);
+      border: 1px solid rgba(255,102,153,.3);
+      border-radius: var(--radius-lg);
+      padding: .7rem 1rem;
+      display: flex; align-items: center; gap: .6rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,.55), 0 0 0 1px rgba(255,102,153,.1);
+      animation: floatBadge 4s ease-in-out infinite;
+      z-index: 10;          /* above all card layers */
+      opacity: 1;           /* fully visible */
+      pointer-events: none;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+    /* Badge 1 — top-right, outside card area */
+    .hero-float-badge--1 {
+      top: 0; right: -20px;
+      animation-delay: 0s;
+    }
+    /* Badge 2 — bottom-left, outside card area */
+    .hero-float-badge--2 {
+      bottom: 10px; left: -20px;
+      animation-delay: -2s;
+    }
+    .float-badge-icon  { font-size: 1.3rem; flex-shrink: 0; }
+    .float-badge-text  { display: flex; flex-direction: column; gap: .1rem; }
+    .float-badge-value { font-size: .82rem; font-weight: 700; color: var(--text-primary); }
+    .float-badge-label { font-size: .68rem; color: var(--text-muted); }
+    @keyframes floatBadge {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+
+    /* ════════════════════════════════════════════════
+       HOW IT WORKS
+    ════════════════════════════════════════════════ */
+    .how-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5rem; position: relative; }
+    .how-grid::before {
+      content: ''; position: absolute;
+      top: 28px; left: 15%; right: 15%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), var(--border), transparent);
+      z-index: 0;
+    }
+    .how-step {
+      text-align: center; padding: 2rem 1.25rem;
+      position: relative; z-index: 1;
+      animation: fadeUp .4s ease both;
+    }
+    .how-step:nth-child(1) { animation-delay:.05s; }
+    .how-step:nth-child(2) { animation-delay:.1s; }
+    .how-step:nth-child(3) { animation-delay:.15s; }
+    .how-step:nth-child(4) { animation-delay:.2s; }
+    .how-step-num {
+      width: 52px; height: 52px; margin: 0 auto 1.1rem;
+      background: var(--surface-2); border: 2px solid var(--border);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 1.2rem; font-weight: 700;
+      color: var(--accent); position: relative; z-index: 1;
+    }
+    .how-step h4 { font-size: .92rem; margin-bottom: .4rem; }
+    .how-step p  { font-size: .8rem; color: var(--text-muted); }
+
+    /* ════════════════════════════════════════════════
+       TIERS
+    ════════════════════════════════════════════════ */
+    .tiers-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+    .tier-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); padding: 2.25rem 2rem;
+      text-align: center; transition: all .3s ease; position: relative; overflow: hidden;
+    }
+    .tier-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .tier-card.silver::before   { background: linear-gradient(90deg,#9CA3AF,#D1D5DB); }
+    .tier-card.gold::before     { background: linear-gradient(90deg,var(--gold-accent),#F0D060); }
+    .tier-card.platinum::before { background: linear-gradient(90deg,#B5A8D4,#8B7EC8); }
+    .tier-card:hover { transform: translateY(-6px); border-color: var(--border-hover); box-shadow: var(--shadow-pink); }
+    .tier-card.featured { border-color: rgba(212,175,55,.3); background: linear-gradient(160deg,rgba(212,175,55,.05),var(--surface-2)); }
+    .tier-featured-badge {
+      position: absolute; top: 1rem; right: 1rem;
+      background: var(--gold-accent); color: #000;
+      font-size: .62rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: .07em; padding: .18rem .55rem; border-radius: var(--radius-full);
+    }
+    .tier-icon   { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+    .tier-name   { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; margin-bottom: .25rem; }
+    .tier-range  { font-size: .8rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+    .tier-perks  { display: flex; flex-direction: column; gap: .6rem; text-align: left; margin-bottom: 1.75rem; }
+    .tier-perk   { display: flex; align-items: center; gap: .6rem; font-size: .83rem; color: var(--text-secondary); }
+    .tier-perk::before { content: '✓'; color: var(--success); font-weight: 700; }
+
+    /* ════════════════════════════════════════════════
+       SERVICES PREVIEW
+    ════════════════════════════════════════════════ */
+    .services-preview-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.25rem; }
+    .service-preview-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 1.5rem 1.25rem;
+      text-align: center; transition: all .25s ease; cursor: pointer;
+    }
+    .service-preview-card:hover { border-color: var(--border-hover); transform: translateY(-4px); box-shadow: var(--shadow-pink); }
+    .service-preview-icon  { font-size: 2.25rem; margin-bottom: .85rem; display: block; }
+    .service-preview-name  { font-size: .9rem; font-weight: 600; margin-bottom: .3rem; }
+    .service-preview-price { font-size: .84rem; color: var(--accent); font-weight: 600; }
+    .service-preview-pts   { font-size: .7rem; color: var(--text-muted); margin-top: .2rem; }
+
+    /* ════════════════════════════════════════════════
+       CTA BANNER
+    ════════════════════════════════════════════════ */
+    .cta-banner {
+      background: linear-gradient(135deg,rgba(255,61,127,.15),rgba(201,149,106,.1));
+      border: 1px solid rgba(255,102,153,.2); border-radius: var(--radius-xl);
+      padding: 4rem 3rem; text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-banner::before {
+      content: '💅'; position: absolute; right: 2rem; bottom: -1rem;
+      font-size: 9rem; opacity: .05; pointer-events: none; user-select: none;
+    }
+    .cta-banner h2 { margin-bottom: 1rem; }
+    .cta-banner p  { max-width: 500px; margin: 0 auto 2rem; }
+    .cta-banner-btns { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+
+    /* ════════════════════════════════════════════════
+       MOBILE — HOMEPAGE SPECIFIC
+    ════════════════════════════════════════════════ */
+    @media (max-width: 1100px) {
+      .hero-card-stack { width: 300px; height: 400px; }
+      .loyalty-card    { width: 260px; }
+    }
+
+    @media (max-width: 900px) {
+      /* Stack hero vertically */
+      .hero { padding: 5rem 0 3rem; min-height: auto; }
+      .hero-content { grid-template-columns: 1fr; gap: 2.5rem; text-align: center; }
+      .hero-subtitle { max-width: 100%; }
+      .hero-cta-group { justify-content: center; }
+      .hero-trust { justify-content: center; }
+
+      /* Hide card stack on medium screens to avoid clutter */
+      .hero-visual { display: none; }
+
+      /* How grid 2 columns */
+      .how-grid { grid-template-columns: repeat(2,1fr); }
+      .how-grid::before { display: none; }
+
+      /* Tiers 1 column */
+      .tiers-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; }
+
+      /* Services 2 columns */
+      .services-preview-grid { grid-template-columns: repeat(2,1fr); }
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 4rem 0 2.5rem; }
+      .hero-title { text-align: left; }
+      .hero-subtitle { text-align: left; }
+      .hero-cta-group { justify-content: flex-start; }
+      .hero-trust { justify-content: flex-start; gap: .5rem; }
+      .hero-trust-item { padding-right: .5rem; }
+
+      .how-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+      .how-step { padding: 1.25rem .75rem; }
+
+      .services-preview-grid { grid-template-columns: repeat(2,1fr); gap: .85rem; }
+      .service-preview-card { padding: 1.1rem .9rem; }
+
+      .cta-banner { padding: 2.5rem 1.5rem; }
+      .cta-banner::before { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .hero-trust { flex-wrap: wrap; gap: .65rem; }
+      .hero-trust-item { border-right: none; padding-right: 0; width: calc(50% - .35rem); }
+      .how-step-num { width: 44px; height: 44px; font-size: 1rem; }
+      .tier-card { padding: 1.75rem 1.25rem; }
+      .services-preview-grid { grid-template-columns: 1fr 1fr; gap: .65rem; }
+      .service-preview-icon { font-size: 1.75rem; }
+    }
+
+    /* Footer row */
+    .footer-inner {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;
+    }
+    .footer-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .footer-links a { font-size: .85rem; color: var(--text-muted); }
+    .footer-links a:hover { color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <span class="logo-icon">💅</span><span>Pink Nail</span>
+    </a>
+    <div class="nav-links" id="nav-links">
+      <a href="index.html" class="active">Home</a>
+      <a href="services.html">Services</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="contact.html">Contact</a>
+      <a href="booking.html"   class="btn btn-outline btn-sm" id="nav-book-btn"  style="display:none">Book Now</a>
+      <a href="dashboard/customer-dashboard.html" class="btn btn-ghost btn-sm" id="nav-dash-btn" style="display:none">Dashboard</a>
+      <a href="auth/login.html" class="btn btn-primary btn-sm" id="nav-login-btn">Sign In</a>
+      <button data-action="logout" class="btn btn-ghost btn-sm" id="nav-logout-btn" style="display:none">Sign Out</button>
+    </div>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Menu"><span></span><span></span><span></span></button>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-bg-pattern"></div>
+    <div class="container">
+      <div class="hero-content">
+
+        <!-- Left copy -->
+        <div class="hero-left">
+          <span class="hero-eyebrow">✨ Loyalty Rewards Program</span>
+          <h1 class="hero-title">
+            Nails that<br>
+            <em>Reward</em> you<br>
+            Every Visit
+          </h1>
+          <p class="hero-subtitle">
+            Book premium nail services online and earn loyalty points with every appointment. Unlock exclusive rewards across three membership tiers.
+          </p>
+          <div class="hero-cta-group">
+            <a href="auth/register.html" class="btn btn-primary btn-lg">Join Free Today</a>
+            <a href="services.html"      class="btn btn-outline btn-lg">View Services</a>
+          </div>
+          <div class="hero-trust">
+            <div class="hero-trust-item">
+              <span class="hero-trust-value">500+</span>
+              <span class="hero-trust-label">Happy Clients</span>
+            </div>
+            <div class="hero-trust-item" style="padding-left:.65rem">
+              <span class="hero-trust-value">8</span>
+              <span class="hero-trust-label">Services</span>
+            </div>
+            <div class="hero-trust-item" style="padding-left:.65rem">
+              <span class="hero-trust-value">3</span>
+              <span class="hero-trust-label">Reward Tiers</span>
+            </div>
+            <div style="padding-left:.65rem">
+              <span class="hero-trust-value">₹0</span>
+              <span class="hero-trust-label">To Join</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right visual — loyalty card + floating badges -->
+        <div class="hero-visual">
+          <div class="hero-card-stack">
+
+            <!-- Background card layers (decorative) -->
+            <div class="loyalty-card loyalty-card--back2"></div>
+            <div class="loyalty-card loyalty-card--back1"></div>
+
+            <!-- Main loyalty card -->
+            <div class="loyalty-card loyalty-card--main">
+              <div class="card-logo"><span>💅</span> Pink Nail</div>
+              <div class="card-tier-label">Membership Tier</div>
+              <div class="card-tier-value">🥇 Gold Member</div>
+              <div class="card-points-row">
+                <span class="card-points-num">2,450</span>
+                <span class="card-points-label">points</span>
+              </div>
+              <div class="card-progress-track">
+                <div class="card-progress-fill" style="width:49%"></div>
+              </div>
+              <small style="color:var(--text-muted);font-size:.68rem">2,550 pts to Platinum</small>
+              <div class="card-name">Priya Sharma</div>
+            </div>
+
+            <!-- Floating badge 1 — top right, z-index:10, always visible -->
+            <div class="hero-float-badge hero-float-badge--1">
+              <span class="float-badge-icon">🎁</span>
+              <div class="float-badge-text">
+                <span class="float-badge-value">+240 pts</span>
+                <span class="float-badge-label">Gel Manicure</span>
+              </div>
+            </div>
+
+            <!-- Floating badge 2 — bottom left, z-index:10, always visible -->
+            <div class="hero-float-badge hero-float-badge--2">
+              <span class="float-badge-icon">🏷️</span>
+              <div class="float-badge-text">
+                <span class="float-badge-value">₹200 off</span>
+                <span class="float-badge-label">Reward redeemed</span>
+              </div>
+            </div>
+
+          </div><!-- /hero-card-stack -->
+        </div><!-- /hero-visual -->
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── HOW IT WORKS ── -->
+  <section class="section" style="background:var(--surface-1)">
+    <div class="container">
+      <div class="section-header">
+        <h2>How It <em>Works</em></h2>
+        <p>Start earning rewards in four simple steps</p>
+      </div>
+      <div class="how-grid">
+        <div class="how-step">
+          <div class="how-step-num">1</div>
+          <h4>Create Account</h4>
+          <p>Sign up free and become a Silver member instantly</p>
+        </div>
+        <div class="how-step">
+          <div class="how-step-num">2</div>
+          <h4>Book a Service</h4>
+          <p>Choose from manicures, pedicures, nail art &amp; more</p>
+        </div>
+        <div class="how-step">
+          <div class="how-step-num">3</div>
+          <h4>Earn Points</h4>
+          <p>Get 10 points for every ₹100 spent after completion</p>
+        </div>
+        <div class="how-step">
+          <div class="how-step-num">4</div>
+          <h4>Redeem Rewards</h4>
+          <p>Exchange points for discounts, free services &amp; more</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SERVICES PREVIEW ── -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Our <em>Services</em></h2>
+        <p>Premium nail care for every occasion</p>
+      </div>
+      <div class="services-preview-grid">
+        <div class="service-preview-card" onclick="location.href='booking.html'">
+          <span class="service-preview-icon">💅</span>
+          <div class="service-preview-name">Classic Manicure</div>
+          <div class="service-preview-price">₹499</div>
+          <div class="service-preview-pts">Earn 40 pts</div>
+        </div>
+        <div class="service-preview-card" onclick="location.href='booking.html'">
+          <span class="service-preview-icon">✨</span>
+          <div class="service-preview-name">Gel Manicure</div>
+          <div class="service-preview-price">₹799</div>
+          <div class="service-preview-pts">Earn 70 pts</div>
+        </div>
+        <div class="service-preview-card" onclick="location.href='booking.html'">
+          <span class="service-preview-icon">🦶</span>
+          <div class="service-preview-name">Deluxe Pedicure</div>
+          <div class="service-preview-price">₹1,199</div>
+          <div class="service-preview-pts">Earn 110 pts</div>
+        </div>
+        <div class="service-preview-card" onclick="location.href='booking.html'">
+          <span class="service-preview-icon">🎨</span>
+          <div class="service-preview-name">Nail Art</div>
+          <div class="service-preview-price">₹199/nail</div>
+          <div class="service-preview-pts">Earn points</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:2rem">
+        <a href="services.html" class="btn btn-outline">View All Services →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── TIERS ── -->
+  <section class="section" style="background:var(--surface-1)">
+    <div class="container">
+      <div class="section-header">
+        <h2>Membership <em>Tiers</em></h2>
+        <p>The more you visit, the more you unlock</p>
+      </div>
+      <div class="tiers-grid">
+        <div class="tier-card silver">
+          <span class="tier-icon">🥈</span>
+          <div class="tier-name" style="color:#9CA3AF">Silver</div>
+          <div class="tier-range">0 – 999 points</div>
+          <div class="tier-perks">
+            <div class="tier-perk">10 pts per ₹100 spent</div>
+            <div class="tier-perk">Online booking access</div>
+            <div class="tier-perk">₹50 &amp; ₹100 off vouchers</div>
+            <div class="tier-perk">Booking history &amp; tracking</div>
+          </div>
+          <a href="auth/register.html" class="btn btn-outline btn-full">Get Started Free</a>
+        </div>
+        <div class="tier-card gold featured">
+          <span class="tier-featured-badge">Most Popular</span>
+          <span class="tier-icon">🥇</span>
+          <div class="tier-name" style="color:var(--gold-accent)">Gold</div>
+          <div class="tier-range">1,000 – 4,999 points</div>
+          <div class="tier-perks">
+            <div class="tier-perk">Everything in Silver</div>
+            <div class="tier-perk">₹200 off vouchers</div>
+            <div class="tier-perk">Free nail art (2 nails)</div>
+            <div class="tier-perk">Free Classic Manicure reward</div>
+          </div>
+          <a href="auth/register.html" class="btn btn-accent btn-full">Join &amp; Earn Gold</a>
+        </div>
+        <div class="tier-card platinum">
+          <span class="tier-icon">💎</span>
+          <div class="tier-name" style="color:#B5A8D4">Platinum</div>
+          <div class="tier-range">5,000+ points</div>
+          <div class="tier-perks">
+            <div class="tier-perk">Everything in Gold</div>
+            <div class="tier-perk">Full Platinum VIP Spa Day</div>
+            <div class="tier-perk">Priority appointment booking</div>
+            <div class="tier-perk">Exclusive platinum rewards</div>
+          </div>
+          <a href="auth/register.html" class="btn btn-outline btn-full">Aim for Platinum</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ── -->
+  <section class="section">
+    <div class="container">
+      <div class="cta-banner">
+        <h2>Ready to Start <em>Earning?</em></h2>
+        <p>Join hundreds of clients already earning rewards on every nail appointment.</p>
+        <div class="cta-banner-btns">
+          <a href="auth/register.html" class="btn btn-primary btn-lg">Create Free Account</a>
+          <a href="booking.html"       class="btn btn-outline btn-lg">Book Appointment</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a href="index.html" class="nav-brand" style="font-size:1.1rem">
+          <span class="logo-icon">💅</span><span>Pink Nail</span>
+        </a>
+        <div class="footer-links">
+          <a href="services.html">Services</a>
+          <a href="gallery.html">Gallery</a>
+          <a href="contact.html">Contact</a>
+          <a href="auth/login.html">Sign In</a>
+        </div>
+      </div>
+      <p>© 2024 Pink Nail Reward System. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async function () {
+      var PN = window.PinkNail;
+      if (!PN) return;
+
+      var user = await PN.getCurrentUser();
+      var isLoggedIn = !!user;
+
+      document.getElementById('nav-login-btn').style.display  = isLoggedIn ? 'none'         : '';
+      document.getElementById('nav-book-btn').style.display   = isLoggedIn ? 'inline-flex'  : 'none';
+      document.getElementById('nav-dash-btn').style.display   = isLoggedIn ? 'inline-flex'  : 'none';
+      document.getElementById('nav-logout-btn').style.display = isLoggedIn ? 'inline-flex'  : 'none';
+
+      document.querySelectorAll('[data-action="logout"]').forEach(function(btn){
+        btn.addEventListener('click', async function(e){
+          e.preventDefault();
+          await PN.client.auth.signOut();
+          window.location.href = 'index.html';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

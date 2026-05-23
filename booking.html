@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Appointment — Pink Nail Reward</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── Multi-service checkbox card ────────────────────── */
+    .service-checkbox {
+      position: absolute;
+      top: .85rem; right: .85rem;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--surface-4);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all .2s ease;
+      color: transparent;
+    }
+    .service-checkbox.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .service-card-inner { position: relative; }
+
+    /* ── Multi-select hint banner ───────────────────────── */
+    .multi-hint {
+      display: flex; align-items: center; gap: .6rem;
+      background: rgba(255,102,153,.08);
+      border: 1px solid rgba(255,102,153,.18);
+      border-radius: var(--radius-md);
+      padding: .65rem 1rem;
+      font-size: .82rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+    .multi-hint strong { color: var(--accent); }
+
+    /* ── Summary service rows ───────────────────────────── */
+    .summary-section-label {
+      font-size: .72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--text-muted);
+      margin-bottom: .5rem;
+    }
+    .summary-service-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: .83rem;
+      padding: .3rem 0;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(255,102,153,.06);
+    }
+    .summary-service-row:last-of-type { margin-bottom: .25rem; }
+
+    /* ── Mobile booking layout ──────────────────────────── */
+    @media (max-width: 900px) {
+      .booking-layout { grid-template-columns: 1fr; }
+      .booking-sidebar { position: static; }
+    }
+    @media (max-width: 600px) {
+      .booking-step  { padding: 1.1rem; }
+      .step-header   { gap: .65rem; }
+      .category-filters { gap: .35rem; }
+      .filter-btn    { padding: .35rem .75rem; font-size: .76rem; }
+      .time-slots-grid { grid-template-columns: repeat(3,1fr); gap: .4rem; }
+      .time-slot     { font-size: .78rem; padding: .45rem .3rem; }
+      .booking-step .step-number { width:30px; height:30px; font-size:.85rem; }
+      .service-card-inner { padding: .85rem; }
+    }
+    @media (max-width: 380px) {
+      .time-slots-grid { grid-template-columns: repeat(2,1fr); }
+      .category-filters { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand">
+      <span class="logo-icon">💅</span><span>Pink Nail</span>
+    </a>
+    <div class="nav-links" id="nav-links">
+      <a href="index.html">Home</a>
+      <a href="services.html">Services</a>
+      <a href="booking.html" class="active">Book</a>
+      <a href="dashboard/customer-dashboard.html" class="btn btn-outline btn-sm">My Dashboard</a>
+      <button data-action="logout" class="btn btn-ghost btn-sm">Sign Out</button>
+    </div>
+    <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <section class="page-header">
+    <div class="container">
+      <div class="page-header-content">
+        <h1>Book an <em>Appointment</em></h1>
+        <p>Select one or more services, pick a time, and we'll take care of the rest.</p>
+        <div id="user-points-display" class="user-points-display"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING LAYOUT -->
+  <section class="booking-section">
+    <div class="container">
+      <div class="booking-layout">
+
+        <!-- LEFT: Steps -->
+        <div class="booking-steps">
+
+          <!-- STEP 1 -->
+          <div class="booking-step" id="step-service">
+            <div class="step-header">
+              <div class="step-number">1</div>
+              <div>
+                <h3>Choose Your Services</h3>
+                <p>You can select <strong>multiple services</strong> — tap to add or remove</p>
+              </div>
+            </div>
+
+            <!-- Multi-select hint -->
+            <div class="multi-hint">
+              ✅ <span>Tap any service card to <strong>select</strong> it. Tap again to deselect. Select as many as you like!</span>
+            </div>
+
+            <!-- Category Filter -->
+            <div class="category-filters">
+              <button class="filter-btn active" data-category-filter="all">All</button>
+              <button class="filter-btn" data-category-filter="manicure">💅 Manicure</button>
+              <button class="filter-btn" data-category-filter="pedicure">🦶 Pedicure</button>
+              <button class="filter-btn" data-category-filter="nail-art">🎨 Nail Art</button>
+              <button class="filter-btn" data-category-filter="extension">✨ Extensions</button>
+              <button class="filter-btn" data-category-filter="spa">🌿 Spa</button>
+            </div>
+
+            <div class="services-grid" id="services-grid">
+              <div class="loading-state"><span class="spinner"></span> Loading services…</div>
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="booking-step" id="step-datetime">
+            <div class="step-header">
+              <div class="step-number">2</div>
+              <div>
+                <h3>Choose Date &amp; Time</h3>
+                <p>We're open Mon–Sat, 10 AM – 7 PM</p>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="booking-date">Select Date</label>
+              <input type="date" id="booking-date" class="form-input" required>
+            </div>
+            <div class="time-slots-label">Available Time Slots</div>
+            <div class="time-slots-grid" id="time-slots">
+              <p class="slot-placeholder">Please select a date first.</p>
+            </div>
+            <input type="hidden" id="booking-time-hidden" name="booking_time">
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="booking-step" id="step-confirm">
+            <div class="step-header">
+              <div class="step-number">3</div>
+              <div>
+                <h3>Confirm Booking</h3>
+                <p>Add any special notes or requests</p>
+              </div>
+            </div>
+            <form id="booking-form">
+              <div class="form-group">
+                <label for="booking-notes">Special Requests (optional)</label>
+                <textarea id="booking-notes" name="booking_notes" class="form-input form-textarea"
+                  rows="3" placeholder="E.g. allergies, preferred nail design, occasion…"></textarea>
+              </div>
+              <div class="booking-policy">
+                <p>📌 <strong>Booking Policy:</strong> Please arrive 5 minutes early. Cancellations must be made 24 hours in advance.</p>
+              </div>
+              <button type="submit" id="booking-submit-btn"
+                      class="btn btn-primary btn-full btn-lg" disabled>
+                Confirm Booking
+              </button>
+            </form>
+          </div>
+
+        </div><!-- /booking-steps -->
+
+        <!-- RIGHT: Summary -->
+        <aside class="booking-sidebar">
+          <div class="booking-summary-card">
+            <h3 class="summary-title">
+              <span>Booking Summary</span>
+              <span class="summary-icon">📋</span>
+            </h3>
+            <div id="booking-summary">
+              <p class="summary-placeholder">Select one or more services to see your booking summary.</p>
+            </div>
+          </div>
+
+          <div class="points-info-card">
+            <h4>💎 Earn Points</h4>
+            <p>Earn <strong>10 points</strong> for every <strong>₹100</strong> spent — across all services in one booking!</p>
+            <div class="tier-progress-mini">
+              <div class="tier-mini tier-silver active">🥈 Silver<br><small>0–999</small></div>
+              <div class="tier-mini tier-gold">🥇 Gold<br><small>1,000–4,999</small></div>
+              <div class="tier-mini tier-platinum">💎 Platinum<br><small>5,000+</small></div>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© 2024 Pink Nail Reward System. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/booking.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>

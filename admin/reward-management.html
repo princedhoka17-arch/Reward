@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reward Management — Admin | Pink Nail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <style>
+    /* ── Stats row ── */
+    .reward-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .rstat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.5rem;
+      display: flex; align-items: center; gap: .9rem;
+    }
+    .rstat-icon { font-size: 1.6rem; flex-shrink: 0; }
+    .rstat-value {
+      font-family: var(--font-display);
+      font-size: 1.75rem; font-weight: 700;
+      color: var(--text-primary); line-height: 1; margin-bottom: .2rem;
+    }
+    .rstat-label { font-size: .72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+
+    /* ── Tabs ── */
+    .reward-mgmt-tabs {
+      display: flex; gap: .25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+    }
+    .rmtab-btn {
+      padding: .65rem 1.35rem;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+      font-size: .87rem; font-weight: 500;
+      color: var(--text-muted); background: none;
+      border: none; border-bottom: 2px solid transparent;
+      cursor: pointer; transition: all var(--transition);
+      margin-bottom: -1px; display: flex; align-items: center; gap: .4rem;
+    }
+    .rmtab-btn:hover { color: var(--text-primary); }
+    .rmtab-btn.active {
+      color: #818CF8;
+      border-bottom-color: #818CF8;
+      background: rgba(129,140,248,.04);
+    }
+    .rmtab-badge {
+      background: var(--error);
+      color: #fff; font-size: .65rem; font-weight: 700;
+      padding: .1rem .42rem; border-radius: var(--radius-full);
+      min-width: 18px; text-align: center;
+      display: none;
+    }
+    .rmtab-badge.show { display: inline-block; }
+    .rmtab-panel { display: none; }
+    .rmtab-panel.active { display: block; }
+
+    /* ── Add Reward Form ── */
+    .add-reward-card {
+      background: var(--surface-2);
+      border: 1px solid rgba(129,140,248,.2);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .add-reward-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.1rem 1.5rem;
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .add-reward-card-header h3 { font-size: .95rem; }
+    .add-reward-toggle-icon {
+      font-size: .85rem; color: var(--text-muted);
+      transition: transform var(--transition);
+    }
+    .add-reward-toggle-icon.open { transform: rotate(180deg); }
+    .add-reward-form-body {
+      padding: 1.75rem;
+      display: none;
+    }
+    .add-reward-form-body.open { display: block; }
+
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+    /* Shared form input inside admin form */
+    .admin-form-input,
+    .admin-form-select,
+    .admin-form-textarea {
+      width: 100%;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: .88rem;
+      padding: .7rem 1rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      color-scheme: dark;
+    }
+    .admin-form-input:focus,
+    .admin-form-select:focus,
+    .admin-form-textarea:focus {
+      border-color: #818CF8;
+      box-shadow: 0 0 0 3px rgba(129,140,248,.15);
+    }
+    .admin-form-input::placeholder { color: var(--text-disabled); }
+    .admin-form-textarea { resize: vertical; min-height: 80px; }
+    .admin-form-label {
+      display: block; font-size: .8rem; font-weight: 500;
+      color: var(--text-secondary); margin-bottom: .4rem;
+    }
+    .admin-form-label .required { color: var(--accent); }
+
+    /* ── Rewards Table ── */
+    .reward-type-pill {
+      display: inline-flex; align-items: center; gap: .25rem;
+      font-size: .73rem; font-weight: 600;
+      padding: .2rem .6rem; border-radius: var(--radius-full); border: 1px solid;
+    }
+    .reward-type-pill.discount { color: #6EE7B7; border-color: rgba(16,185,129,.3); background: rgba(16,185,129,.08); }
+    .reward-type-pill.freebie  { color: var(--gold-accent); border-color: rgba(212,175,55,.3); background: rgba(212,175,55,.08); }
+    .reward-type-pill.upgrade  { color: #93C5FD; border-color: rgba(59,130,246,.3); background: rgba(59,130,246,.08); }
+
+    .reward-active-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      display: inline-block; margin-right: .4rem;
+    }
+    .reward-active-dot.active   { background: var(--success); box-shadow: 0 0 6px rgba(16,185,129,.5); }
+    .reward-active-dot.inactive { background: var(--text-disabled); }
+
+    /* ── Edit Reward Modal ── */
+    .edit-modal-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      max-width: 520px; width: 100%;
+      box-shadow: var(--shadow-lg);
+      max-height: 90vh; overflow-y: auto;
+      animation: modalIn .2s ease both;
+    }
+    @keyframes modalIn {
+      from { opacity:0; transform:scale(.95) translateY(10px) }
+      to   { opacity:1; transform:none }
+    }
+    .edit-modal-footer {
+      display: flex; gap: .75rem; margin-top: 1.5rem;
+      padding-top: 1.25rem; border-top: 1px solid var(--border);
+    }
+
+    /* ── Redemptions Table ── */
+    .redemption-customer-cell { display: flex; flex-direction: column; gap: .1rem; }
+    .redemption-customer-name { font-weight: 500; color: var(--text-primary); }
+    .redemption-customer-pts  { font-size: .73rem; color: var(--text-muted); }
+
+    .action-approve { background: rgba(16,185,129,.12); border: 1px solid rgba(16,185,129,.3); color: #6EE7B7; border-radius: var(--radius-sm); padding: .28rem .75rem; font-size: .75rem; font-weight: 600; cursor: pointer; transition: all var(--transition); }
+    .action-approve:hover { background: rgba(16,185,129,.25); }
+    .action-reject  { background: rgba(239,68,68,.1);   border: 1px solid rgba(239,68,68,.3);  color: #FCA5A5; border-radius: var(--radius-sm); padding: .28rem .75rem; font-size: .75rem; font-weight: 600; cursor: pointer; transition: all var(--transition); }
+    .action-reject:hover  { background: rgba(239,68,68,.2); }
+
+    /* Pending badge on tab */
+    #pending-count-badge { background: var(--error); }
+
+    @media (max-width: 1100px) { .reward-stats { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 800px)  { .form-grid-3  { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px)  { .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; } .reward-stats { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body data-admin-page="rewards">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="dash-sidebar" id="dash-sidebar">
+    <div class="dash-sidebar-brand">
+      <a href="../index.html" class="nav-brand">
+        <span class="logo-icon">💅</span><span>Pink Nail</span>
+      </a>
+    </div>
+    <div class="dash-sidebar-user">
+      <div class="sidebar-avatar" style="background:linear-gradient(135deg,#6366F1,#8B5CF6)">
+        <span id="nav-avatar-initials">A</span>
+      </div>
+      <div class="sidebar-user-info">
+        <span id="admin-name" class="sidebar-user-name">Admin</span>
+        <span class="admin-role-badge">🛡️ Admin</span>
+      </div>
+    </div>
+    <nav class="dash-nav">
+      <a href="booking-management.html"  class="dash-nav-link"><span class="dash-nav-icon">📅</span> Bookings</a>
+      <a href="customer-management.html" class="dash-nav-link"><span class="dash-nav-icon">👥</span> Customers</a>
+      <a href="reward-management.html"   class="dash-nav-link active"><span class="dash-nav-icon">🎁</span> Rewards</a>
+    </nav>
+    <div class="dash-sidebar-footer">
+      <button data-action="logout" class="dash-logout-btn">
+        <span>Sign Out</span>
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <button class="sidebar-toggle" id="sidebar-toggle"><span></span><span></span><span></span></button>
+      <div style="font-size:.85rem;color:var(--text-muted)">Admin Panel</div>
+      <div class="topbar-right">
+        <button class="btn btn-outline btn-sm" onclick="refreshAll()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <!-- Page header -->
+      <div class="admin-page-header">
+        <div>
+          <div class="admin-page-title">Reward Management</div>
+          <div class="admin-page-subtitle">Manage rewards catalog and approve redemption requests</div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="reward-stats">
+        <div class="rstat-card">
+          <div class="rstat-icon">🎁</div>
+          <div>
+            <div class="rstat-value" id="rstat-total">—</div>
+            <div class="rstat-label">Total Rewards</div>
+          </div>
+        </div>
+        <div class="rstat-card">
+          <div class="rstat-icon">✅</div>
+          <div>
+            <div class="rstat-value" id="rstat-active">—</div>
+            <div class="rstat-label">Active Rewards</div>
+          </div>
+        </div>
+        <div class="rstat-card">
+          <div class="rstat-icon">⏳</div>
+          <div>
+            <div class="rstat-value" id="rstat-pending">—</div>
+            <div class="rstat-label">Pending Requests</div>
+          </div>
+        </div>
+        <div class="rstat-card">
+          <div class="rstat-icon">🏆</div>
+          <div>
+            <div class="rstat-value" id="rstat-redeemed">—</div>
+            <div class="rstat-label">Total Redeemed</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="reward-mgmt-tabs">
+        <button class="rmtab-btn active" data-rmtab="catalog">
+          🎁 Rewards Catalog
+        </button>
+        <button class="rmtab-btn" data-rmtab="redemptions">
+          📋 Redemption Requests
+          <span class="rmtab-badge" id="pending-count-badge">0</span>
+        </button>
+      </div>
+
+      <!-- ── TAB: CATALOG ── -->
+      <div class="rmtab-panel active" id="rmtab-catalog">
+
+        <!-- Add New Reward (collapsible) -->
+        <div class="add-reward-card">
+          <div class="add-reward-card-header" id="add-reward-toggle" onclick="toggleAddForm()">
+            <h3>➕ Add New Reward</h3>
+            <span class="add-reward-toggle-icon" id="add-reward-icon">▼</span>
+          </div>
+          <div class="add-reward-form-body" id="add-reward-body">
+            <form id="add-reward-form" novalidate>
+
+              <div class="form-grid-2" style="margin-bottom:1rem">
+                <div>
+                  <label class="admin-form-label">Reward Name <span class="required">*</span></label>
+                  <input type="text" name="name" class="admin-form-input" placeholder="e.g. ₹100 Off Voucher" required>
+                </div>
+                <div>
+                  <label class="admin-form-label">Reward Type <span class="required">*</span></label>
+                  <select name="reward_type" class="admin-form-select" required>
+                    <option value="discount">🏷️ Discount</option>
+                    <option value="freebie">🎁 Free Service</option>
+                    <option value="upgrade">⬆️ Upgrade</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="margin-bottom:1rem">
+                <label class="admin-form-label">Description</label>
+                <textarea name="description" class="admin-form-textarea" placeholder="Describe what the customer receives..."></textarea>
+              </div>
+
+              <div class="form-grid-3" style="margin-bottom:1rem">
+                <div>
+                  <label class="admin-form-label">Points Required <span class="required">*</span></label>
+                  <input type="number" name="points_required" class="admin-form-input" placeholder="e.g. 500" min="1" required>
+                </div>
+                <div>
+                  <label class="admin-form-label">Discount Amount (₹)</label>
+                  <input type="number" name="discount_amount" class="admin-form-input" placeholder="0" min="0" value="0">
+                </div>
+                <div>
+                  <label class="admin-form-label">Stock Limit</label>
+                  <input type="number" name="stock_limit" class="admin-form-input" placeholder="Leave blank = unlimited" min="1">
+                </div>
+              </div>
+
+              <div class="form-grid-2" style="margin-bottom:1.5rem">
+                <div>
+                  <label class="admin-form-label">Minimum Tier <span class="required">*</span></label>
+                  <select name="min_tier" class="admin-form-select" required>
+                    <option value="silver">🥈 Silver (All Members)</option>
+                    <option value="gold">🥇 Gold Members</option>
+                    <option value="platinum">💎 Platinum Only</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="admin-form-label">Expiry Date (optional)</label>
+                  <input type="date" name="expires_at" class="admin-form-input">
+                </div>
+              </div>
+
+              <div class="form-error-msg" id="add-reward-error" style="display:none"></div>
+
+              <div style="display:flex;gap:.75rem">
+                <button type="submit" id="add-reward-btn" class="btn btn-primary" style="background:linear-gradient(135deg,#6366F1,#8B5CF6);box-shadow:0 4px 15px rgba(99,102,241,.3)">
+                  Create Reward
+                </button>
+                <button type="button" class="btn btn-ghost" onclick="resetAddForm()">Clear</button>
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+        <!-- Catalog filter bar -->
+        <div class="admin-filter-bar">
+          <div class="admin-search-wrapper">
+            <span class="admin-search-icon">
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+            </span>
+            <input type="text" class="admin-search-input" id="reward-search" placeholder="Search rewards...">
+          </div>
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+            <button class="filter-btn active" data-reward-status="all">All</button>
+            <button class="filter-btn" data-reward-status="active">Active</button>
+            <button class="filter-btn" data-reward-status="inactive">Inactive</button>
+          </div>
+        </div>
+
+        <!-- Rewards Table -->
+        <div class="admin-table-card">
+          <div class="admin-table-card-header">
+            <span class="admin-table-card-title">
+              🎁 Rewards Catalog
+              <span class="admin-table-card-count" id="catalog-count">Loading...</span>
+            </span>
+          </div>
+          <div class="admin-table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Reward</th>
+                  <th>Type</th>
+                  <th>Points</th>
+                  <th>Value</th>
+                  <th>Min Tier</th>
+                  <th>Redeemed</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rewards-catalog-tbody">
+                <tr><td colspan="8" class="loading-state"><span class="spinner"></span> Loading rewards...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div><!-- /tab catalog -->
+
+      <!-- ── TAB: REDEMPTIONS ── -->
+      <div class="rmtab-panel" id="rmtab-redemptions">
+
+        <!-- Redemption filter bar -->
+        <div class="admin-filter-bar" style="margin-bottom:1.25rem">
+          <div class="admin-search-wrapper">
+            <span class="admin-search-icon">
+              <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+            </span>
+            <input type="text" class="admin-search-input" id="redemption-search" placeholder="Search customer, reward...">
+          </div>
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+            <button class="filter-btn active" data-redemption-status="all">All</button>
+            <button class="filter-btn" data-redemption-status="pending">⏳ Pending</button>
+            <button class="filter-btn" data-redemption-status="approved">✅ Approved</button>
+            <button class="filter-btn" data-redemption-status="rejected">❌ Rejected</button>
+          </div>
+        </div>
+
+        <!-- Pending alert banner -->
+        <div id="pending-alert" style="display:none;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:var(--radius-lg);padding:.85rem 1.25rem;margin-bottom:1.25rem;font-size:.85rem;color:#FCD34D">
+          ⚠️ <strong id="pending-alert-text"></strong> — Please review and approve or reject below.
+        </div>
+
+        <!-- Redemptions Table -->
+        <div class="admin-table-card">
+          <div class="admin-table-card-header">
+            <span class="admin-table-card-title">
+              📋 Redemption Requests
+              <span class="admin-table-card-count" id="redemption-count">Loading...</span>
+            </span>
+          </div>
+          <div class="admin-table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Reward</th>
+                  <th>Points Used</th>
+                  <th>Requested</th>
+                  <th>Status</th>
+                  <th>Admin Note</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="redemptions-tbody">
+                <tr><td colspan="7" class="loading-state"><span class="spinner"></span> Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div><!-- /tab redemptions -->
+
+    </div>
+  </main>
+
+  <!-- ── Edit Reward Modal ── -->
+  <div class="modal" id="edit-reward-modal">
+    <div class="edit-modal-box" id="edit-modal-content">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <!-- ── Redemption Action Modal ── -->
+  <div class="modal" id="redemption-action-modal">
+    <div class="confirm-modal-box" id="redemption-modal-content" style="background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-xl);padding:2rem;max-width:440px;width:100%;box-shadow:var(--shadow-lg);animation:modalIn .2s ease both">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/script.js"></script>
+  <script>
+    // ═══════════════════════════════════════════════════════
+    // STATE
+    // ═══════════════════════════════════════════════════════
+    let adminProfile     = null;
+    let allRewards       = [];
+    let allRedemptions   = [];
+    let rewardStatusFilter     = 'all';
+    let rewardSearchQ          = '';
+    let redemptionStatusFilter = 'all';
+    let redemptionSearchQ      = '';
+
+    // ═══════════════════════════════════════════════════════
+    // INIT
+    // ═══════════════════════════════════════════════════════
+    document.addEventListener('DOMContentLoaded', async () => {
+      adminProfile = await window.PinkNail.requireAdmin();
+      if (!adminProfile) return;
+
+      // Sidebar info
+      document.getElementById('admin-name').textContent = adminProfile.full_name;
+      document.getElementById('nav-avatar-initials').textContent =
+        adminProfile.full_name.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+
+      // Tabs
+      document.querySelectorAll('.rmtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.rmtab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.rmtab-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(`rmtab-${btn.dataset.rmtab}`).classList.add('active');
+          if (btn.dataset.rmtab === 'redemptions') loadRedemptions();
+        });
+      });
+
+      // Add Reward form submit
+      document.getElementById('add-reward-form').addEventListener('submit', handleAddReward);
+
+      // Catalog search + filter
+      document.getElementById('reward-search').addEventListener('input',
+        window.ui.debounce(() => {
+          rewardSearchQ = document.getElementById('reward-search').value.trim();
+          renderCatalog(applyRewardFilters());
+        }, 250)
+      );
+      document.querySelectorAll('[data-reward-status]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-reward-status]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          rewardStatusFilter = btn.dataset.rewardStatus;
+          renderCatalog(applyRewardFilters());
+        });
+      });
+
+      // Redemption search + filter
+      document.getElementById('redemption-search').addEventListener('input',
+        window.ui.debounce(() => {
+          redemptionSearchQ = document.getElementById('redemption-search').value.trim();
+          renderRedemptions(applyRedemptionFilters());
+        }, 250)
+      );
+      document.querySelectorAll('[data-redemption-status]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-redemption-status]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          redemptionStatusFilter = btn.dataset.redemptionStatus;
+          renderRedemptions(applyRedemptionFilters());
+        });
+      });
+
+      // Logout
+      document.querySelectorAll('[data-action="logout"]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await window.supabaseClient.auth.signOut();
+          window.location.href = 'admin-login.html';
+        });
+      });
+
+      // Modal backdrop close
+      document.getElementById('edit-reward-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeEditModal();
+      });
+      document.getElementById('redemption-action-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeRedemptionModal();
+      });
+
+      // Load data
+      await refreshAll();
+    });
+
+    async function refreshAll() {
+      await loadRewards();
+      await loadRedemptions();
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // ADD REWARD FORM TOGGLE
+    // ═══════════════════════════════════════════════════════
+    function toggleAddForm() {
+      const body = document.getElementById('add-reward-body');
+      const icon = document.getElementById('add-reward-icon');
+      const isOpen = body.classList.toggle('open');
+      icon.classList.toggle('open', isOpen);
+    }
+
+    function resetAddForm() {
+      document.getElementById('add-reward-form').reset();
+      document.getElementById('add-reward-error').style.display = 'none';
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // HANDLE ADD REWARD
+    // ═══════════════════════════════════════════════════════
+    async function handleAddReward(e) {
+      e.preventDefault();
+      const form   = e.target;
+      const errEl  = document.getElementById('add-reward-error');
+      const btn    = document.getElementById('add-reward-btn');
+      errEl.style.display = 'none';
+
+      // Collect values
+      const name           = form.querySelector('[name="name"]').value.trim();
+      const reward_type    = form.querySelector('[name="reward_type"]').value;
+      const description    = form.querySelector('[name="description"]').value.trim();
+      const points_required = parseInt(form.querySelector('[name="points_required"]').value);
+      const discount_amount = parseFloat(form.querySelector('[name="discount_amount"]').value) || 0;
+      const stock_limit    = form.querySelector('[name="stock_limit"]').value
+                              ? parseInt(form.querySelector('[name="stock_limit"]').value)
+                              : null;
+      const min_tier       = form.querySelector('[name="min_tier"]').value;
+      const expires_at_raw = form.querySelector('[name="expires_at"]').value;
+      const expires_at     = expires_at_raw ? new Date(expires_at_raw).toISOString() : null;
+
+      // Validate
+      if (!name) { showAddErr('Reward name is required.'); return; }
+      if (!points_required || points_required < 1) { showAddErr('Points required must be at least 1.'); return; }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="btn-spinner"></span> Creating...';
+
+      try {
+        const { error } = await window.supabaseClient
+          .from('rewards')
+          .insert({
+            name, reward_type, description,
+            points_required, discount_amount,
+            stock_limit, min_tier, expires_at,
+            is_active: true
+          });
+
+        if (error) throw error;
+
+        window.ui.showToast(`Reward "${name}" created successfully! 🎁`, 'success');
+        form.reset();
+        // Close form
+        document.getElementById('add-reward-body').classList.remove('open');
+        document.getElementById('add-reward-icon').classList.remove('open');
+        await loadRewards();
+
+      } catch (err) {
+        console.error('[Admin] addReward error:', err);
+        showAddErr('Failed to create reward: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Create Reward';
+      }
+    }
+
+    function showAddErr(msg) {
+      const el = document.getElementById('add-reward-error');
+      el.textContent = msg; el.style.display = 'flex';
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // LOAD & RENDER REWARDS CATALOG
+    // ═══════════════════════════════════════════════════════
+    async function loadRewards() {
+      const tbody = document.getElementById('rewards-catalog-tbody');
+      tbody.innerHTML = `<tr><td colspan="8" class="loading-state"><span class="spinner"></span> Loading...</td></tr>`;
+
+      try {
+        const { data, error } = await window.supabaseClient
+          .from('rewards')
+          .select('*')
+          .order('points_required', { ascending: true });
+
+        if (error) throw error;
+        allRewards = data;
+
+        // Update stats
+        document.getElementById('rstat-total').textContent  = data.length;
+        document.getElementById('rstat-active').textContent = data.filter(r => r.is_active).length;
+        document.getElementById('rstat-redeemed').textContent =
+          data.reduce((s, r) => s + (r.redeemed_count || 0), 0);
+
+        renderCatalog(applyRewardFilters());
+
+      } catch (err) {
+        console.error('[Admin] loadRewards error:', err);
+        tbody.innerHTML = `<tr><td colspan="8" class="error-state">Failed to load rewards: ${err.message}</td></tr>`;
+      }
+    }
+
+    function applyRewardFilters() {
+      return allRewards.filter(r => {
+        const matchStatus = rewardStatusFilter === 'all'
+          ? true
+          : rewardStatusFilter === 'active' ? r.is_active : !r.is_active;
+        const q = rewardSearchQ.toLowerCase();
+        const matchSearch = !q
+          || r.name?.toLowerCase().includes(q)
+          || r.description?.toLowerCase().includes(q)
+          || r.reward_type?.toLowerCase().includes(q);
+        return matchStatus && matchSearch;
+      });
+    }
+
+    function renderCatalog(rewards) {
+      const tbody   = document.getElementById('rewards-catalog-tbody');
+      const countEl = document.getElementById('catalog-count');
+      if (countEl) countEl.textContent = `${rewards.length} reward${rewards.length !== 1 ? 's' : ''}`;
+
+      if (!rewards.length) {
+        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">No rewards found.</div></td></tr>`;
+        return;
+      }
+
+      const tierLabels = { silver:'🥈 Silver', gold:'🥇 Gold', platinum:'💎 Platinum' };
+      const typeIcons  = { discount:'🏷️', freebie:'🎁', upgrade:'⬆️' };
+
+      tbody.innerHTML = rewards.map(r => `
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:.6rem">
+              <span>${typeIcons[r.reward_type] || '🎁'}</span>
+              <div>
+                <div style="font-weight:600;color:var(--text-primary)">${r.name}</div>
+                <div style="font-size:.73rem;color:var(--text-muted);max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                  ${r.description || '—'}
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="reward-type-pill ${r.reward_type}">
+              ${typeIcons[r.reward_type]} ${capitalize(r.reward_type)}
+            </span>
+          </td>
+          <td style="font-weight:600;color:var(--gold-accent)">${r.points_required.toLocaleString()} pts</td>
+          <td style="color:var(--success);font-weight:500">
+            ${r.discount_amount > 0 ? window.ui.formatCurrency(r.discount_amount) + ' off' : (r.reward_type === 'freebie' ? 'Free Service' : '—')}
+          </td>
+          <td>${tierLabels[r.min_tier] || r.min_tier}</td>
+          <td style="text-align:center">
+            <span style="font-weight:600;color:var(--text-secondary)">${r.redeemed_count || 0}</span>
+            ${r.stock_limit ? `<span style="color:var(--text-muted);font-size:.72rem"> / ${r.stock_limit}</span>` : ''}
+          </td>
+          <td>
+            <span>
+              <span class="reward-active-dot ${r.is_active ? 'active' : 'inactive'}"></span>
+              <span style="font-size:.82rem;color:${r.is_active ? 'var(--success)' : 'var(--text-muted)'}">
+                ${r.is_active ? 'Active' : 'Inactive'}
+              </span>
+            </span>
+          </td>
+          <td>
+            <div class="action-btns">
+              <button class="btn btn-xs btn-outline" onclick="openEditModal('${r.id}')">Edit</button>
+              <button class="btn btn-xs ${r.is_active ? 'btn-danger' : 'btn-success'}"
+                      onclick="toggleRewardStatus('${r.id}', ${r.is_active})">
+                ${r.is_active ? 'Disable' : 'Enable'}
+              </button>
+            </div>
+          </td>
+        </tr>`).join('');
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // TOGGLE REWARD STATUS
+    // ═══════════════════════════════════════════════════════
+    async function toggleRewardStatus(rewardId, isActive) {
+      if (!confirm(`${isActive ? 'Disable' : 'Enable'} this reward? ${isActive ? 'Customers will no longer see it.' : 'It will become visible to eligible customers.'}`)) return;
+      try {
+        const { error } = await window.supabaseClient
+          .from('rewards')
+          .update({ is_active: !isActive })
+          .eq('id', rewardId);
+        if (error) throw error;
+        window.ui.showToast(`Reward ${isActive ? 'disabled' : 'enabled'}.`, 'success');
+        await loadRewards();
+      } catch (err) {
+        window.ui.showToast('Failed: ' + err.message, 'error');
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // EDIT REWARD MODAL
+    // ═══════════════════════════════════════════════════════
+    function openEditModal(rewardId) {
+      const r = allRewards.find(x => x.id === rewardId);
+      if (!r) return;
+
+      const modal   = document.getElementById('edit-reward-modal');
+      const content = document.getElementById('edit-modal-content');
+
+      const expiresVal = r.expires_at
+        ? new Date(r.expires_at).toISOString().split('T')[0]
+        : '';
+
+      content.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+          <h3 style="font-size:1.05rem">Edit Reward</h3>
+          <button onclick="closeEditModal()" style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:1.1rem;cursor:pointer;transition:all .2s;border:none;background:none" onmouseover="this.style.background='var(--surface-3)'" onmouseout="this.style.background='none'">✕</button>
+        </div>
+
+        <form id="edit-reward-form">
+          <div class="form-grid-2" style="margin-bottom:1rem">
+            <div>
+              <label class="admin-form-label">Reward Name <span class="required">*</span></label>
+              <input type="text" name="name" class="admin-form-input" value="${escHtml(r.name)}" required>
+            </div>
+            <div>
+              <label class="admin-form-label">Reward Type</label>
+              <select name="reward_type" class="admin-form-select">
+                <option value="discount"  ${r.reward_type === 'discount'  ? 'selected' : ''}>🏷️ Discount</option>
+                <option value="freebie"   ${r.reward_type === 'freebie'   ? 'selected' : ''}>🎁 Free Service</option>
+                <option value="upgrade"   ${r.reward_type === 'upgrade'   ? 'selected' : ''}>⬆️ Upgrade</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:1rem">
+            <label class="admin-form-label">Description</label>
+            <textarea name="description" class="admin-form-textarea">${escHtml(r.description || '')}</textarea>
+          </div>
+
+          <div class="form-grid-3" style="margin-bottom:1rem">
+            <div>
+              <label class="admin-form-label">Points Required <span class="required">*</span></label>
+              <input type="number" name="points_required" class="admin-form-input" value="${r.points_required}" min="1" required>
+            </div>
+            <div>
+              <label class="admin-form-label">Discount (₹)</label>
+              <input type="number" name="discount_amount" class="admin-form-input" value="${r.discount_amount || 0}" min="0">
+            </div>
+            <div>
+              <label class="admin-form-label">Stock Limit</label>
+              <input type="number" name="stock_limit" class="admin-form-input" value="${r.stock_limit || ''}" placeholder="Unlimited" min="1">
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom:1rem">
+            <div>
+              <label class="admin-form-label">Minimum Tier</label>
+              <select name="min_tier" class="admin-form-select">
+                <option value="silver"   ${r.min_tier === 'silver'   ? 'selected' : ''}>🥈 Silver</option>
+                <option value="gold"     ${r.min_tier === 'gold'     ? 'selected' : ''}>🥇 Gold</option>
+                <option value="platinum" ${r.min_tier === 'platinum' ? 'selected' : ''}>💎 Platinum</option>
+              </select>
+            </div>
+            <div>
+              <label class="admin-form-label">Expiry Date</label>
+              <input type="date" name="expires_at" class="admin-form-input" value="${expiresVal}">
+            </div>
+          </div>
+
+          <div class="form-error-msg" id="edit-reward-error" style="display:none"></div>
+
+          <div class="edit-modal-footer">
+            <button type="button" class="btn btn-outline btn-full" onclick="closeEditModal()">Cancel</button>
+            <button type="submit" id="edit-reward-btn" class="btn btn-primary btn-full" style="background:linear-gradient(135deg,#6366F1,#8B5CF6)">
+              Save Changes
+            </button>
+          </div>
+        </form>`;
+
+      document.getElementById('edit-reward-form').addEventListener('submit', (e) => handleEditReward(e, r.id));
+      modal.classList.add('open');
+    }
+
+    function closeEditModal() {
+      document.getElementById('edit-reward-modal').classList.remove('open');
+    }
+
+    async function handleEditReward(e, rewardId) {
+      e.preventDefault();
+      const form  = e.target;
+      const btn   = document.getElementById('edit-reward-btn');
+      const errEl = document.getElementById('edit-reward-error');
+      errEl.style.display = 'none';
+
+      const name            = form.querySelector('[name="name"]').value.trim();
+      const reward_type     = form.querySelector('[name="reward_type"]').value;
+      const description     = form.querySelector('[name="description"]').value.trim();
+      const points_required = parseInt(form.querySelector('[name="points_required"]').value);
+      const discount_amount = parseFloat(form.querySelector('[name="discount_amount"]').value) || 0;
+      const stock_limit_val = form.querySelector('[name="stock_limit"]').value;
+      const stock_limit     = stock_limit_val ? parseInt(stock_limit_val) : null;
+      const min_tier        = form.querySelector('[name="min_tier"]').value;
+      const expires_raw     = form.querySelector('[name="expires_at"]').value;
+      const expires_at      = expires_raw ? new Date(expires_raw).toISOString() : null;
+
+      if (!name) { errEl.textContent = 'Name is required.'; errEl.style.display = 'flex'; return; }
+      if (!points_required || points_required < 1) { errEl.textContent = 'Points must be ≥ 1.'; errEl.style.display = 'flex'; return; }
+
+      btn.disabled = true; btn.innerHTML = '<span class="btn-spinner"></span> Saving...';
+
+      try {
+        const { error } = await window.supabaseClient
+          .from('rewards')
+          .update({ name, reward_type, description, points_required, discount_amount, stock_limit, min_tier, expires_at })
+          .eq('id', rewardId);
+
+        if (error) throw error;
+
+        window.ui.showToast('Reward updated successfully.', 'success');
+        closeEditModal();
+        await loadRewards();
+
+      } catch (err) {
+        errEl.textContent = 'Save failed: ' + err.message;
+        errEl.style.display = 'flex';
+        btn.disabled = false; btn.innerHTML = 'Save Changes';
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // LOAD & RENDER REDEMPTIONS
+    // ═══════════════════════════════════════════════════════
+    async function loadRedemptions() {
+      const tbody = document.getElementById('redemptions-tbody');
+      tbody.innerHTML = `<tr><td colspan="7" class="loading-state"><span class="spinner"></span> Loading...</td></tr>`;
+
+      try {
+        const { data, error } = await window.supabaseClient
+          .from('reward_redemptions')
+          .select(`
+            *,
+            customer:profiles!reward_redemptions_customer_id_fkey (full_name, email, total_points, tier),
+            reward:rewards (name, reward_type, points_required)
+          `)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        allRedemptions = data;
+
+        // Pending count badge
+        const pendingCount = data.filter(r => r.status === 'pending').length;
+        const badge = document.getElementById('pending-count-badge');
+        badge.textContent = pendingCount;
+        badge.classList.toggle('show', pendingCount > 0);
+        document.getElementById('rstat-pending').textContent = pendingCount;
+
+        // Pending alert
+        const alertEl = document.getElementById('pending-alert');
+        const alertTxt = document.getElementById('pending-alert-text');
+        if (pendingCount > 0) {
+          alertEl.style.display = 'block';
+          alertTxt.textContent = `${pendingCount} redemption request${pendingCount > 1 ? 's' : ''} awaiting approval`;
+        } else {
+          alertEl.style.display = 'none';
+        }
+
+        renderRedemptions(applyRedemptionFilters());
+
+      } catch (err) {
+        console.error('[Admin] loadRedemptions error:', err);
+        tbody.innerHTML = `<tr><td colspan="7" class="error-state">Failed to load: ${err.message}</td></tr>`;
+      }
+    }
+
+    function applyRedemptionFilters() {
+      return allRedemptions.filter(r => {
+        const matchStatus = redemptionStatusFilter === 'all' || r.status === redemptionStatusFilter;
+        const q = redemptionSearchQ.toLowerCase();
+        const matchSearch = !q
+          || r.customer?.full_name?.toLowerCase().includes(q)
+          || r.customer?.email?.toLowerCase().includes(q)
+          || r.reward?.name?.toLowerCase().includes(q);
+        return matchStatus && matchSearch;
+      });
+    }
+
+    function renderRedemptions(redemptions) {
+      const tbody   = document.getElementById('redemptions-tbody');
+      const countEl = document.getElementById('redemption-count');
+      if (countEl) countEl.textContent = `${redemptions.length} request${redemptions.length !== 1 ? 's' : ''}`;
+
+      if (!redemptions.length) {
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">No redemption requests found.</div></td></tr>`;
+        return;
+      }
+
+      const typeIcons = { discount:'🏷️', freebie:'🎁', upgrade:'⬆️' };
+
+      tbody.innerHTML = redemptions.map(r => `
+        <tr>
+          <td>
+            <div class="redemption-customer-cell">
+              <span class="redemption-customer-name">${r.customer?.full_name || '—'}</span>
+              <span class="redemption-customer-pts">
+                ${window.ui.getTierBadge(r.customer?.tier || 'silver')} ·
+                ${(r.customer?.total_points || 0).toLocaleString()} pts remaining
+              </span>
+            </div>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:.45rem">
+              <span>${typeIcons[r.reward?.reward_type] || '🎁'}</span>
+              <span style="font-weight:500">${r.reward?.name || '—'}</span>
+            </div>
+          </td>
+          <td>
+            <span style="font-weight:600;color:var(--error)">−${r.points_used.toLocaleString()} pts</span>
+          </td>
+          <td style="color:var(--text-muted);font-size:.82rem">${window.ui.formatDate(r.created_at)}</td>
+          <td>${window.ui.getStatusBadge(r.status)}</td>
+          <td style="font-size:.8rem;color:var(--text-muted);max-width:140px">
+            ${r.admin_notes
+              ? `<span title="${escHtml(r.admin_notes)}" style="overflow:hidden;display:block;white-space:nowrap;text-overflow:ellipsis">${escHtml(r.admin_notes)}</span>`
+              : '—'}
+          </td>
+          <td>
+            ${r.status === 'pending'
+              ? `<div class="action-btns">
+                   <button class="action-approve" onclick="openRedemptionModal('${r.id}','approved')">Approve</button>
+                   <button class="action-reject"  onclick="openRedemptionModal('${r.id}','rejected')">Reject</button>
+                 </div>`
+              : `<span style="color:var(--text-muted);font-size:.78rem">—</span>`}
+          </td>
+        </tr>`).join('');
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // REDEMPTION ACTION MODAL
+    // ═══════════════════════════════════════════════════════
+    function openRedemptionModal(redemptionId, newStatus) {
+      const r = allRedemptions.find(x => x.id === redemptionId);
+      if (!r) return;
+
+      const modal   = document.getElementById('redemption-action-modal');
+      const content = document.getElementById('redemption-modal-content');
+
+      const isApprove = newStatus === 'approved';
+      const afterPts  = isApprove
+        ? Math.max(0, (r.customer?.total_points || 0) - r.points_used)
+        : r.customer?.total_points || 0;
+
+      content.innerHTML = `
+        <div style="text-align:center;margin-bottom:1.5rem">
+          <span style="font-size:2.75rem;display:block;margin-bottom:.75rem">${isApprove ? '✅' : '❌'}</span>
+          <h3 style="font-size:1.05rem;margin-bottom:.4rem">
+            ${isApprove ? 'Approve Redemption' : 'Reject Redemption'}
+          </h3>
+          <p style="font-size:.85rem;color:var(--text-muted)">
+            ${isApprove
+              ? `<strong>${r.points_used.toLocaleString()} points</strong> will be deducted from <strong>${r.customer?.full_name}</strong>'s account automatically.`
+              : `The request will be rejected and <strong>no points</strong> will be deducted.`}
+          </p>
+          ${isApprove ? `
+            <div style="display:inline-flex;align-items:center;gap:.4rem;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.2);color:var(--gold-accent);border-radius:999px;padding:.3rem .9rem;font-size:.8rem;font-weight:600;margin-top:.75rem">
+              💎 Balance after: ${afterPts.toLocaleString()} pts
+            </div>` : ''}
+        </div>
+
+        <div style="background:var(--surface-3);border:1px solid var(--border);border-radius:var(--radius-md);padding:1rem;margin-bottom:1.25rem">
+          <div style="display:flex;justify-content:space-between;font-size:.83rem;padding:.3rem 0;border-bottom:1px solid rgba(255,102,153,.07)">
+            <span style="color:var(--text-muted)">Customer</span>
+            <span style="font-weight:500">${r.customer?.full_name || '—'}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:.83rem;padding:.3rem 0;border-bottom:1px solid rgba(255,102,153,.07)">
+            <span style="color:var(--text-muted)">Reward</span>
+            <span style="font-weight:500">${r.reward?.name || '—'}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:.83rem;padding:.3rem 0">
+            <span style="color:var(--text-muted)">Points to ${isApprove ? 'deduct' : 'hold'}</span>
+            <span style="font-weight:600;color:var(--error)">−${r.points_used.toLocaleString()} pts</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:1.25rem">
+          <label style="font-size:.8rem;color:var(--text-muted);display:block;margin-bottom:.4rem">
+            Admin Note ${!isApprove ? '<span style="color:var(--accent)">*</span>' : '(optional)'}
+          </label>
+          <textarea id="redemption-admin-note" rows="2"
+            style="width:100%;background:var(--surface-3);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text-primary);font-family:var(--font-body);font-size:.87rem;padding:.65rem .9rem;resize:none;outline:none;transition:border-color .2s"
+            placeholder="${isApprove ? 'Optional note to customer...' : 'Reason for rejection...'}"
+            onfocus="this.style.borderColor='#818CF8'" onblur="this.style.borderColor='var(--border)'"></textarea>
+          <div class="form-error-msg" id="redemption-modal-error" style="display:none;margin-top:.5rem"></div>
+        </div>
+
+        <div style="display:flex;gap:.75rem">
+          <button class="btn btn-outline btn-full" onclick="closeRedemptionModal()">Cancel</button>
+          <button id="redemption-confirm-btn"
+                  class="btn btn-full ${isApprove ? 'btn-success' : 'btn-danger'}"
+                  onclick="executeRedemption('${redemptionId}','${newStatus}')">
+            ${isApprove ? '✅ Approve & Deduct Points' : '❌ Reject Request'}
+          </button>
+        </div>`;
+
+      modal.classList.add('open');
+    }
+
+    function closeRedemptionModal() {
+      document.getElementById('redemption-action-modal').classList.remove('open');
+    }
+
+    async function executeRedemption(redemptionId, newStatus) {
+      const btn    = document.getElementById('redemption-confirm-btn');
+      const noteEl = document.getElementById('redemption-admin-note');
+      const errEl  = document.getElementById('redemption-modal-error');
+      const note   = noteEl?.value?.trim() || '';
+      errEl.style.display = 'none';
+
+      // Require note on rejection
+      if (newStatus === 'rejected' && !note) {
+        errEl.textContent = 'Please provide a reason for rejection.';
+        errEl.style.display = 'flex';
+        return;
+      }
+
+      btn.disabled = true; btn.innerHTML = '<span class="btn-spinner"></span>';
+
+      try {
+        const updateData = { status: newStatus };
+        if (note) updateData.admin_notes = note;
+
+        const { error } = await window.supabaseClient
+          .from('reward_redemptions')
+          .update(updateData)
+          .eq('id', redemptionId);
+
+        if (error) throw error;
+
+        closeRedemptionModal();
+        window.ui.showToast(
+          newStatus === 'approved'
+            ? '✅ Redemption approved! Points deducted automatically.'
+            : 'Redemption rejected.',
+          newStatus === 'approved' ? 'success' : 'info'
+        );
+
+        // Refresh both panels since points changed
+        await loadRedemptions();
+        await loadRewards();
+
+      } catch (err) {
+        console.error('[Admin] executeRedemption error:', err);
+        errEl.textContent = 'Action failed: ' + err.message;
+        errEl.style.display = 'flex';
+        btn.disabled = false;
+        btn.innerHTML = newStatus === 'approved' ? '✅ Approve & Deduct Points' : '❌ Reject Request';
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // UTILS
+    // ═══════════════════════════════════════════════════════
+    function capitalize(str) {
+      return str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
+    }
+
+    function escHtml(str) {
+      return (str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>

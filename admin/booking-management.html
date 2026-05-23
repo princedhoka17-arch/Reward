@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Management — Admin | Pink Nail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/admin.css">
+  <style>
+    /* Stat cards row */
+    .booking-stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .bstat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.25rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-align: center;
+    }
+    .bstat-card:hover { border-color: var(--border-hover); }
+    .bstat-card.active { border-color: #818CF8; background: rgba(129,140,248,.07); }
+    .bstat-count {
+      font-family: var(--font-display);
+      font-size: 1.9rem; font-weight: 700;
+      color: var(--text-primary); line-height: 1;
+      margin-bottom: .3rem;
+    }
+    .bstat-label { font-size: .72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+    .bstat-card.stat-pending   .bstat-count { color: #FCD34D; }
+    .bstat-card.stat-confirmed .bstat-count { color: #93C5FD; }
+    .bstat-card.stat-completed .bstat-count { color: #6EE7B7; }
+    .bstat-card.stat-cancelled .bstat-count { color: #9CA3AF; }
+    .bstat-card.stat-all       .bstat-count { color: var(--text-primary); }
+
+    /* Quick complete confirm modal */
+    .confirm-modal-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); padding: 2rem;
+      max-width: 440px; width: 100%;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn .2s ease both;
+    }
+    @keyframes modalIn {
+      from { opacity:0; transform:scale(.95) translateY(10px) }
+      to   { opacity:1; transform:none }
+    }
+    .confirm-modal-icon { font-size: 2.5rem; margin-bottom: .75rem; display: block; }
+    .confirm-modal-body { text-align: center; margin-bottom: 1.5rem; }
+    .confirm-modal-body h3 { margin-bottom: .4rem; }
+    .confirm-modal-body p  { font-size: .85rem; color: var(--text-muted); }
+    .confirm-modal-points {
+      display: inline-flex; align-items: center; gap: .4rem;
+      background: rgba(212,175,55,.1); border: 1px solid rgba(212,175,55,.2);
+      color: var(--gold-accent); border-radius: var(--radius-full);
+      padding: .3rem .9rem; font-size: .82rem; font-weight: 600;
+      margin-top: .75rem;
+    }
+    .confirm-modal-footer {
+      display: flex; gap: .75rem;
+    }
+
+    /* Notes textarea in modal */
+    .admin-notes-field {
+      width: 100%; background: var(--surface-3);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      color: var(--text-primary); font-family: var(--font-body);
+      font-size: .87rem; padding: .65rem .9rem;
+      resize: none; outline: none; margin-bottom: 1.25rem;
+      transition: border-color var(--transition);
+    }
+    .admin-notes-field:focus { border-color: #818CF8; box-shadow: 0 0 0 3px rgba(129,140,248,.15); }
+
+    @media (max-width: 1100px) { .booking-stats { grid-template-columns: repeat(3,1fr); } }
+    @media (max-width: 700px)  { .booking-stats { grid-template-columns: repeat(2,1fr); } }
+  </style>
+</head>
+<body data-admin-page="bookings">
+
+  <!-- SIDEBAR -->
+  <aside class="dash-sidebar" id="dash-sidebar">
+    <div class="dash-sidebar-brand">
+      <a href="../index.html" class="nav-brand"><span class="logo-icon">💅</span><span>Pink Nail</span></a>
+    </div>
+    <div class="dash-sidebar-user">
+      <div class="sidebar-avatar" style="background:linear-gradient(135deg,#6366F1,#8B5CF6)"><span id="nav-avatar-initials">A</span></div>
+      <div class="sidebar-user-info">
+        <span id="admin-name" class="sidebar-user-name">Admin</span>
+        <span class="admin-role-badge">🛡️ Admin</span>
+      </div>
+    </div>
+    <nav class="dash-nav">
+      <a href="booking-management.html"  class="dash-nav-link active"><span class="dash-nav-icon">📅</span> Bookings</a>
+      <a href="customer-management.html" class="dash-nav-link"><span class="dash-nav-icon">👥</span> Customers</a>
+      <a href="reward-management.html"   class="dash-nav-link"><span class="dash-nav-icon">🎁</span> Rewards</a>
+    </nav>
+    <div class="dash-sidebar-footer">
+      <button data-action="logout" class="dash-logout-btn">
+        <span>Sign Out</span>
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <button class="sidebar-toggle" id="sidebar-toggle"><span></span><span></span><span></span></button>
+      <div style="font-size:.85rem;color:var(--text-muted)">Admin Panel</div>
+      <div class="topbar-right">
+        <span id="topbar-date" style="font-size:.8rem;color:var(--text-muted)"></span>
+      </div>
+    </div>
+
+    <div class="dash-content">
+
+      <div class="admin-page-header">
+        <div>
+          <div class="admin-page-title">Booking Management</div>
+          <div class="admin-page-subtitle">Review, confirm and complete customer appointments</div>
+        </div>
+        <button class="btn btn-outline btn-sm" id="refresh-btn" onclick="loadBookings()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Refresh
+        </button>
+      </div>
+
+      <!-- Stat Cards (also act as filters) -->
+      <div class="booking-stats">
+        <div class="bstat-card stat-all active" data-booking-filter="all" onclick="filterByStatus('all', this)">
+          <div class="bstat-count" id="stat-all">—</div>
+          <div class="bstat-label">All</div>
+        </div>
+        <div class="bstat-card stat-pending" data-booking-filter="pending" onclick="filterByStatus('pending', this)">
+          <div class="bstat-count" id="stat-pending">—</div>
+          <div class="bstat-label">Pending</div>
+        </div>
+        <div class="bstat-card stat-confirmed" data-booking-filter="confirmed" onclick="filterByStatus('confirmed', this)">
+          <div class="bstat-count" id="stat-confirmed">—</div>
+          <div class="bstat-label">Confirmed</div>
+        </div>
+        <div class="bstat-card stat-completed" data-booking-filter="completed" onclick="filterByStatus('completed', this)">
+          <div class="bstat-count" id="stat-completed">—</div>
+          <div class="bstat-label">Completed</div>
+        </div>
+        <div class="bstat-card stat-cancelled" data-booking-filter="cancelled" onclick="filterByStatus('cancelled', this)">
+          <div class="bstat-count" id="stat-cancelled">—</div>
+          <div class="bstat-label">Cancelled</div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="admin-filter-bar">
+        <div class="admin-search-wrapper">
+          <span class="admin-search-icon">
+            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </span>
+          <input type="text" class="admin-search-input" id="booking-search" placeholder="Search customer, service...">
+        </div>
+        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+          <label style="font-size:.8rem;color:var(--text-muted)">Date:</label>
+          <input type="date" id="date-filter" style="background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-md);color:var(--text-primary);font-family:var(--font-body);font-size:.83rem;padding:.4rem .7rem;outline:none;color-scheme:dark">
+          <button class="btn btn-ghost btn-xs" onclick="clearDateFilter()">Clear</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="admin-table-card">
+        <div class="admin-table-card-header">
+          <span class="admin-table-card-title">
+            📅 Bookings
+            <span class="admin-table-card-count" id="table-count">Loading...</span>
+          </span>
+        </div>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Service</th>
+                <th>Date &amp; Time</th>
+                <th>Amount</th>
+                <th>Points</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-table-body">
+              <tr><td colspan="8" class="loading-state"><span class="spinner"></span> Loading bookings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Action Confirm Modal -->
+  <div class="modal" id="action-modal">
+    <div class="confirm-modal-box" id="action-modal-content">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="../js/supabase.js"></script>
+  <script src="../js/admin.js"></script>
+  <script src="../js/script.js"></script>
+  <script>
+    let allBookings  = [];
+    let activeFilter = 'all';
+    let searchQuery  = '';
+    let dateFilter   = '';
+    const catIcons   = { manicure:'💅', pedicure:'🦶', 'nail-art':'🎨', extension:'✨', spa:'🌿' };
+
+    // Set today's date in topbar
+    document.getElementById('topbar-date').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', day:'2-digit', month:'short', year:'numeric' });
+
+    function applyFilters() {
+      return allBookings.filter(b => {
+        const matchStatus = activeFilter === 'all' || b.status === activeFilter;
+        const q = searchQuery.toLowerCase();
+        const matchSearch = !q
+          || b.customer?.full_name?.toLowerCase().includes(q)
+          || b.service?.name?.toLowerCase().includes(q)
+          || b.id.toLowerCase().includes(q)
+          || b.customer?.email?.toLowerCase().includes(q);
+        const matchDate = !dateFilter || b.booking_date === dateFilter;
+        return matchStatus && matchSearch && matchDate;
+      });
+    }
+
+    function filterByStatus(status, el) {
+      activeFilter = status;
+      document.querySelectorAll('.bstat-card').forEach(c => c.classList.remove('active'));
+      if (el) el.classList.add('active');
+      renderTable(applyFilters());
+    }
+
+    function clearDateFilter() {
+      document.getElementById('date-filter').value = '';
+      dateFilter = '';
+      renderTable(applyFilters());
+    }
+
+    function renderStats(bookings) {
+      document.getElementById('stat-all').textContent       = bookings.length;
+      document.getElementById('stat-pending').textContent   = bookings.filter(b => b.status === 'pending').length;
+      document.getElementById('stat-confirmed').textContent = bookings.filter(b => b.status === 'confirmed').length;
+      document.getElementById('stat-completed').textContent = bookings.filter(b => b.status === 'completed').length;
+      document.getElementById('stat-cancelled').textContent = bookings.filter(b => ['cancelled','rejected'].includes(b.status)).length;
+    }
+
+    function formatTime(timeStr) {
+      if (!timeStr) return '';
+      const [h, m] = timeStr.split(':').map(Number);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      return `${h > 12 ? h-12 : (h===0?12:h)}:${String(m).padStart(2,'0')} ${ampm}`;
+    }
+
+    function renderTable(bookings) {
+      const tbody   = document.getElementById('bookings-table-body');
+      const countEl = document.getElementById('table-count');
+      if (countEl) countEl.textContent = `${bookings.length} booking${bookings.length !== 1 ? 's' : ''}`;
+
+      if (!bookings.length) {
+        tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state">No bookings match your filter.</div></td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = bookings.map(b => {
+        const pts = b.points_earned || 0;
+        const actions = getActionButtons(b);
+        return `
+          <tr>
+            <td><span style="font-family:monospace;font-size:.75rem;color:var(--text-muted);background:var(--surface-3);padding:.15rem .45rem;border-radius:4px">#${b.id.substring(0,8).toUpperCase()}</span></td>
+            <td>
+              <div class="customer-cell">
+                <span class="customer-name">${b.customer?.full_name || '—'}</span>
+                <span class="customer-email">${b.customer?.phone || b.customer?.email || ''}</span>
+              </div>
+            </td>
+            <td>
+              <div style="display:flex;align-items:center;gap:.5rem">
+                <span>${catIcons[b.service?.category] || '💆'}</span>
+                <span style="font-weight:500">${b.service?.name || '—'}</span>
+              </div>
+            </td>
+            <td>
+              <div style="font-weight:500;color:var(--text-primary);font-size:.88rem">${window.ui.formatDate(b.booking_date)}</div>
+              <div style="font-size:.75rem;color:var(--text-muted)">${formatTime(b.booking_time)}</div>
+            </td>
+            <td style="font-weight:600;color:var(--accent)">${window.ui.formatCurrency(b.total_amount)}</td>
+            <td>
+              ${pts > 0
+                ? `<span style="font-size:.75rem;font-weight:600;color:var(--gold-accent);background:rgba(212,175,55,.1);padding:.15rem .55rem;border-radius:999px;border:1px solid rgba(212,175,55,.2)">+${pts} pts</span>`
+                : `<span style="color:var(--text-muted);font-size:.78rem">—</span>`}
+            </td>
+            <td>${window.ui.getStatusBadge(b.status)}</td>
+            <td><div class="action-btns">${actions}</div></td>
+          </tr>`;
+      }).join('');
+    }
+
+    function getActionButtons(b) {
+      if (b.status === 'pending') return `
+        <button class="btn btn-xs btn-success" onclick="openActionModal('${b.id}','confirmed')">Confirm</button>
+        <button class="btn btn-xs btn-danger"  onclick="openActionModal('${b.id}','rejected')">Reject</button>`;
+      if (b.status === 'confirmed') return `
+        <button class="btn btn-xs btn-accent"  onclick="openActionModal('${b.id}','completed')">✅ Complete</button>
+        <button class="btn btn-xs btn-danger"  onclick="openActionModal('${b.id}','cancelled')">Cancel</button>`;
+      return `<span style="color:var(--text-muted);font-size:.78rem">—</span>`;
+    }
+
+    // Action modal
+    function openActionModal(bookingId, newStatus) {
+      const booking = allBookings.find(b => b.id === bookingId);
+      if (!booking) return;
+
+      const modal   = document.getElementById('action-modal');
+      const content = document.getElementById('action-modal-content');
+      const pts     = Math.floor(parseFloat(booking.total_amount) / 100) * 10;
+
+      const statusConfig = {
+        confirmed: { icon: '📅', title: 'Confirm Booking',   body: 'This will notify the customer that their booking is confirmed.', btnClass: 'btn-success', btnLabel: 'Confirm' },
+        completed: { icon: '✅', title: 'Mark as Completed', body: `The booking will be marked complete and <strong>${pts} loyalty points</strong> will be automatically awarded to the customer.`, btnClass: 'btn-accent', btnLabel: 'Complete & Award Points' },
+        rejected:  { icon: '❌', title: 'Reject Booking',    body: 'The booking will be rejected and the customer will be notified.', btnClass: 'btn-danger', btnLabel: 'Reject Booking' },
+        cancelled: { icon: '🚫', title: 'Cancel Booking',    body: 'This booking will be cancelled. The customer will be notified.', btnClass: 'btn-danger', btnLabel: 'Cancel Booking' },
+      };
+      const cfg = statusConfig[newStatus];
+
+      content.innerHTML = `
+        <div class="confirm-modal-body">
+          <span class="confirm-modal-icon">${cfg.icon}</span>
+          <h3>${cfg.title}</h3>
+          <p>${cfg.body}</p>
+          ${newStatus === 'completed' ? `<div class="confirm-modal-points">💎 +${pts} points will be awarded</div>` : ''}
+        </div>
+        <div style="margin-bottom:1rem">
+          <label style="font-size:.8rem;color:var(--text-muted);display:block;margin-bottom:.4rem">Admin Note (optional)</label>
+          <textarea class="admin-notes-field" id="action-admin-note" rows="2" placeholder="Internal note..."></textarea>
+        </div>
+        <div class="confirm-modal-footer">
+          <button class="btn btn-outline btn-full" onclick="closeActionModal()">Cancel</button>
+          <button class="btn ${cfg.btnClass} btn-full" id="action-confirm-btn" onclick="executeAction('${bookingId}','${newStatus}')">
+            ${cfg.btnLabel}
+          </button>
+        </div>`;
+
+      modal.classList.add('open');
+    }
+
+    function closeActionModal() {
+      document.getElementById('action-modal').classList.remove('open');
+    }
+
+    async function executeAction(bookingId, newStatus) {
+      const btn      = document.getElementById('action-confirm-btn');
+      const noteVal  = document.getElementById('action-admin-note')?.value?.trim() || '';
+      btn.disabled   = true;
+      btn.innerHTML  = '<span class="btn-spinner"></span>';
+
+      try {
+        const updateData = { status: newStatus };
+        if (noteVal) updateData.admin_notes = noteVal;
+
+        const { error } = await window.supabaseClient
+          .from('bookings')
+          .update(updateData)
+          .eq('id', bookingId);
+
+        if (error) throw error;
+
+        closeActionModal();
+        window.ui.showToast(
+          newStatus === 'completed'
+            ? '✅ Booking completed! Points auto-awarded to customer.'
+            : `Booking ${newStatus} successfully.`,
+          newStatus === 'completed' ? 'success' : 'info'
+        );
+        await loadBookings();
+
+      } catch (err) {
+        console.error('[Admin] executeAction error:', err);
+        window.ui.showToast('Action failed: ' + err.message, 'error');
+        btn.disabled = false;
+      }
+    }
+
+    // Close modal on backdrop
+    document.getElementById('action-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeActionModal();
+    });
+
+    async function loadBookings() {
+      const tbody = document.getElementById('bookings-table-body');
+      tbody.innerHTML = `<tr><td colspan="8" class="loading-state"><span class="spinner"></span> Loading...</td></tr>`;
+      try {
+        const { data, error } = await window.supabaseClient
+          .from('bookings')
+          .select(`*, customer:profiles!bookings_customer_id_fkey(full_name,email,phone,tier,total_points), service:services(name,category,price,duration_mins)`)
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        allBookings = data;
+        renderStats(data);
+        renderTable(applyFilters());
+      } catch (err) {
+        console.error('[Admin] loadBookings error:', err);
+        tbody.innerHTML = `<tr><td colspan="8" class="error-state">Failed to load bookings: ${err.message}</td></tr>`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const profile = await window.PinkNail.requireAdmin();
+      if (!profile) return;
+
+      // Set admin name
+      const nameEl = document.getElementById('admin-name');
+      if (nameEl) nameEl.textContent = profile.full_name;
+
+      // Avatar initials
+      const initials = profile.full_name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+      const avatarEl = document.getElementById('nav-avatar-initials');
+      if (avatarEl) avatarEl.textContent = initials;
+
+      await loadBookings();
+
+      // Search
+      document.getElementById('booking-search').addEventListener('input', window.ui.debounce(() => {
+        searchQuery = document.getElementById('booking-search').value.trim();
+        renderTable(applyFilters());
+      }, 250));
+
+      // Date filter
+      document.getElementById('date-filter').addEventListener('change', (e) => {
+        dateFilter = e.target.value;
+        renderTable(applyFilters());
+      });
+
+      // Sidebar toggle
+      document.querySelectorAll('[data-action="logout"]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await window.supabaseClient.auth.signOut();
+          window.location.href = 'admin-login.html';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

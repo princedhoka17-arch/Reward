@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Confirmed — Pink Nail Reward</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { min-height:100vh; display:flex; flex-direction:column; background:var(--bg); }
+    .ty-wrap {
+      flex:1; display:flex; align-items:center; justify-content:center;
+      padding:3rem 1.25rem; position:relative; overflow:hidden;
+    }
+    .ty-wrap::before {
+      content:''; position:absolute; top:-100px; left:50%;
+      transform:translateX(-50%); width:600px; height:600px;
+      background:radial-gradient(circle,rgba(16,185,129,.1) 0%,transparent 65%);
+      pointer-events:none;
+    }
+    .ty-card {
+      position:relative; z-index:1;
+      background:var(--surface-2); border:1px solid rgba(16,185,129,.22);
+      border-radius:var(--radius-xl); padding:2.75rem 2.25rem;
+      max-width:560px; width:100%; text-align:center;
+      box-shadow:0 0 60px rgba(16,185,129,.07),var(--shadow-lg);
+      animation:_tyIn .45s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes _tyIn{ from{opacity:0;transform:scale(.9) translateY(18px)} to{opacity:1;transform:none} }
+
+    .ty-icon-wrap{ position:relative; width:84px; height:84px; margin:0 auto 1.75rem; display:flex; align-items:center; justify-content:center; }
+    .ty-ring{ position:absolute; inset:0; border-radius:50%; border:2px solid rgba(16,185,129,.3); animation:_tyRing 2s ease-out infinite; }
+    .ty-ring:nth-child(2){ animation-delay:.6s; }
+    @keyframes _tyRing{ 0%{transform:scale(1);opacity:.8} 100%{transform:scale(1.6);opacity:0} }
+    .ty-circle{ width:68px; height:68px; background:rgba(16,185,129,.12); border:2px solid rgba(16,185,129,.35); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.9rem; position:relative; z-index:1; }
+
+    .ty-title { font-size:1.9rem; font-weight:700; margin-bottom:.45rem; }
+    .ty-sub   { font-size:.92rem; color:var(--text-secondary); line-height:1.65; margin-bottom:2rem; }
+
+    .ty-detail-box{ background:var(--surface-3); border:1px solid var(--border); border-radius:var(--radius-lg); padding:1.25rem; margin-bottom:1.5rem; text-align:left; }
+    .ty-detail-box h4{ font-size:.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--text-muted); margin-bottom:.85rem; }
+    .ty-row{ display:flex; justify-content:space-between; align-items:flex-start; padding:.48rem 0; border-bottom:1px solid rgba(255,102,153,.06); font-size:.86rem; gap:.5rem; }
+    .ty-row:last-child{ border-bottom:none; }
+    .ty-row-label { color:var(--text-muted); white-space:nowrap; }
+    .ty-row-value { font-weight:500; text-align:right; }
+    .ty-row-value.accent { color:var(--accent); }
+
+    .status-pill{ display:inline-flex; align-items:center; gap:.35rem; background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.22); color:#FCD34D; border-radius:var(--radius-full); padding:.22rem .8rem; font-size:.75rem; font-weight:600; }
+    .status-pill::before{ content:''; width:6px; height:6px; border-radius:50%; background:#FCD34D; }
+
+    .ty-pts-box{ background:linear-gradient(135deg,rgba(212,175,55,.09),rgba(201,149,106,.06)); border:1px solid rgba(212,175,55,.18); border-radius:var(--radius-lg); padding:1rem 1.35rem; display:flex; align-items:center; gap:.85rem; margin-bottom:1.5rem; text-align:left; }
+    .ty-pts-icon{ font-size:1.65rem; flex-shrink:0; }
+    .ty-pts-body h5{ font-size:.86rem; font-weight:600; margin-bottom:.18rem; }
+    .ty-pts-body p { font-size:.78rem; color:var(--text-muted); margin:0; }
+
+    /* Contact strip */
+    .ty-contact{ background:var(--surface-3); border:1px solid var(--border); border-radius:var(--radius-lg); padding:1.1rem 1.35rem; margin-bottom:1.5rem; text-align:left; }
+    .ty-contact-title{ font-size:.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--text-muted); margin-bottom:.85rem; }
+    .ty-contact-grid{ display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+    .ty-contact-btn{
+      display:flex; align-items:center; gap:.5rem;
+      background:var(--surface-2); border:1px solid var(--border);
+      border-radius:var(--radius-md); padding:.6rem .85rem;
+      font-size:.8rem; font-weight:500; color:var(--text-secondary);
+      text-decoration:none; transition:all .2s ease;
+    }
+    .ty-contact-btn:hover{ border-color:var(--border-hover); color:var(--text-primary); transform:translateY(-1px); }
+    .ty-contact-btn.whatsapp:hover{ border-color:#25D366; color:#25D366; }
+    .ty-contact-btn.instagram:hover{ border-color:#E1306C; color:#E1306C; }
+    .ty-contact-btn.maps:hover{ border-color:#4285F4; color:#4285F4; }
+    .ty-contact-btn.call:hover{ border-color:var(--success); color:var(--success); }
+    .ty-contact-icon{ font-size:1.1rem; flex-shrink:0; }
+    .ty-contact-full{ grid-column:1/-1; }
+
+    .ty-actions{ display:flex; flex-direction:column; gap:.75rem; }
+    .ty-actions .btn-row{ display:flex; gap:.75rem; }
+
+    @media(max-width:480px){
+      .ty-card{ padding:2rem 1.25rem; }
+      .ty-actions .btn-row{ flex-direction:column; }
+      .ty-contact-grid{ grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="index.html" class="nav-brand"><span class="logo-icon">💅</span><span>Pink Nail</span></a>
+    <div class="nav-links" id="nav-links">
+      <a href="dashboard/customer-dashboard.html" class="btn btn-outline btn-sm">My Dashboard</a>
+      <button data-action="logout" class="btn btn-ghost btn-sm">Sign Out</button>
+    </div>
+    <button class="nav-toggle" id="nav-toggle"><span></span><span></span><span></span></button>
+  </nav>
+
+  <div class="ty-wrap">
+    <div class="ty-card">
+      <div class="ty-icon-wrap">
+        <div class="ty-ring"></div><div class="ty-ring"></div>
+        <div class="ty-circle">✓</div>
+      </div>
+      <h1 class="ty-title">Booking Confirmed!</h1>
+      <p class="ty-sub">Your appointment has been submitted successfully.<br>We'll confirm it shortly — see you soon! 💅</p>
+
+      <!-- Booking Details -->
+      <div class="ty-detail-box">
+        <h4>Booking Details</h4>
+        <div id="booking-details">
+          <div class="loading-state"><span class="spinner"></span></div>
+        </div>
+      </div>
+
+      <!-- Points Preview -->
+      <div class="ty-pts-box" id="points-preview" style="display:none">
+        <span class="ty-pts-icon">🏆</span>
+        <div class="ty-pts-body">
+          <h5 id="points-preview-heading">You'll earn points for this visit</h5>
+          <p>Points are awarded when your booking is marked <strong>completed</strong> by our team.</p>
+        </div>
+      </div>
+
+      <!-- Contact Us -->
+      <div class="ty-contact">
+        <div class="ty-contact-title">📍 Pink Nails Spa — Bandra West, Mumbai</div>
+        <div class="ty-contact-grid">
+          <a href="https://wa.me/919967563940" target="_blank" rel="noopener" class="ty-contact-btn whatsapp">
+            <span class="ty-contact-icon">💬</span><span>WhatsApp</span>
+          </a>
+          <a href="tel:+919967563940" class="ty-contact-btn call">
+            <span class="ty-contact-icon">📞</span><span>+91 99675 63940</span>
+          </a>
+          <a href="https://instagram.com/pinknailsin" target="_blank" rel="noopener" class="ty-contact-btn instagram">
+            <span class="ty-contact-icon">📸</span><span>@pinknailsin</span>
+          </a>
+          <a href="https://maps.google.com/?q=Pink+Nails+Spa+Bandra+West+Mumbai" target="_blank" rel="noopener" class="ty-contact-btn maps">
+            <span class="ty-contact-icon">🗺️</span><span>Get Directions</span>
+          </a>
+          <a href="https://maps.google.com/?q=Shop+no.+2+Param+Jyot+Premises+16th+Rd+Bandra+West+Mumbai+400050" target="_blank" rel="noopener" class="ty-contact-btn ty-contact-full maps">
+            <span class="ty-contact-icon">📌</span>
+            <span style="font-size:.74rem;line-height:1.4">Shop no. 2, Param Jyot Premises, 16th Rd, opp. Bombay Salad Company, Bandra West, Mumbai 400050</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="ty-actions">
+        <div class="btn-row">
+          <a href="dashboard/booking-history.html" class="btn btn-primary btn-full">View My Bookings</a>
+          <a href="dashboard/customer-dashboard.html" class="btn btn-outline btn-full">Dashboard</a>
+        </div>
+        <a href="booking.html" class="btn btn-ghost btn-full">Book Another Appointment</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer"><div class="container"><p>© 2024 Pink Nail Reward System. All rights reserved.</p></div></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', async function () {
+    var PN = window.PinkNail;
+    var user = await PN.requireAuth();
+    if (!user) return;
+
+    var params    = new URLSearchParams(window.location.search);
+    var bookingId = params.get('booking');
+    var detailEl  = document.getElementById('booking-details');
+
+    if (!bookingId) {
+      detailEl.innerHTML = '<div class="ty-row"><span class="ty-row-label">Status</span><span class="ty-row-value"><span class="status-pill">Pending Review</span></span></div>';
+      return;
+    }
+
+    try {
+      // Fetch booking + all services via join
+      var bRes = await PN.client
+        .from('bookings')
+        .select('*, service:services(name,category,duration_mins,price), booking_services(price, service:services(name))')
+        .eq('id', bookingId).eq('customer_id', user.id).single();
+
+      if (bRes.error || !bRes.data) throw bRes.error || new Error('Not found');
+
+      var b = bRes.data;
+
+      // Build service name list
+      var svcNames;
+      if (b.booking_services && b.booking_services.length > 1) {
+        svcNames = b.booking_services.map(function(bs){ return bs.service && bs.service.name || '—'; }).join(', ');
+      } else {
+        svcNames = (b.service && b.service.name) || '—';
+      }
+
+      var timeParts = (b.booking_time || '00:00').split(':');
+      var h = parseInt(timeParts[0]), m = timeParts[1];
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      var h12  = h > 12 ? h - 12 : (h === 0 ? 12 : h);
+
+      var totalPts = Math.floor(parseFloat(b.total_amount) / 100) * 10;
+
+      detailEl.innerHTML =
+        '<div class="ty-row"><span class="ty-row-label">Booking ID</span><span class="ty-row-value" style="font-family:monospace;font-size:.78rem">#' + bookingId.substring(0,8).toUpperCase() + '</span></div>' +
+        '<div class="ty-row"><span class="ty-row-label">Service(s)</span><span class="ty-row-value">' + svcNames + '</span></div>' +
+        '<div class="ty-row"><span class="ty-row-label">Date</span><span class="ty-row-value">' + PN.ui.formatDate(b.booking_date) + '</span></div>' +
+        '<div class="ty-row"><span class="ty-row-label">Time</span><span class="ty-row-value">' + h12 + ':' + m + ' ' + ampm + '</span></div>' +
+        '<div class="ty-row"><span class="ty-row-label">Amount</span><span class="ty-row-value accent">' + PN.ui.formatCurrency(b.total_amount) + '</span></div>' +
+        '<div class="ty-row"><span class="ty-row-label">Status</span><span class="ty-row-value"><span class="status-pill">Pending Confirmation</span></span></div>';
+
+      if (totalPts > 0) {
+        document.getElementById('points-preview').style.display = 'flex';
+        document.getElementById('points-preview-heading').textContent = "You'll earn " + totalPts + " points for this visit";
+      }
+    } catch (err) {
+      detailEl.innerHTML = '<div class="ty-row"><span class="ty-row-label">Status</span><span class="ty-row-value"><span class="status-pill">Submitted</span></span></div><p style="font-size:.8rem;color:var(--text-muted);margin-top:.75rem">Check your dashboard for full details.</p>';
+    }
+  });
+  </script>
+</body>
+</html>
